@@ -2,8 +2,8 @@ import React from 'react';
 import { TbArrowRight, TbFileText, TbPhoto, TbPresentation, TbSchool, TbSparkles, TbVideo } from 'react-icons/tb';
 import styles from './style.module.scss';
 
-// SoffX AI's catalogue, in another app under /labs: plain links, a full page load.
-const SERVICES_URL = '/labs/services';
+// Soffia AI dashboard with referral tracking.
+const SERVICES_URL = 'https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73';
 
 const SERVICES = [
     { label: 'Taqdimot', icon: TbPresentation },
@@ -27,14 +27,19 @@ const AiServices = () => (
                 <h3 id="product-ai-services-title" className={styles.title}>
                     Kerakli ishni AI bilan o'zingiz yarating
                 </h3>
-                <p className={styles.text}>Taqdimot, referat, kurs ishi, rasm va video — Soff AI'da bir necha daqiqada.</p>
+                <p className={styles.text}>Taqdimot, referat, kurs ishi, rasm va video — Soffia AI'da bir necha daqiqada.</p>
             </div>
         </div>
 
         <ul className={styles.chips}>
             {SERVICES.map(({ label, icon: Icon }) => (
                 <li key={label}>
-                    <a href={SERVICES_URL} className={styles.chip}>
+                    <a
+                        href={SERVICES_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.chip}
+                    >
                         <Icon aria-hidden />
                         {label}
                     </a>
@@ -42,7 +47,12 @@ const AiServices = () => (
             ))}
         </ul>
 
-        <a href={SERVICES_URL} className={styles.cta}>
+        <a
+            href={SERVICES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.cta}
+        >
             AI xizmatlarni ko'rish
             <TbArrowRight aria-hidden />
         </a>
@@ -69,6 +79,8 @@ export const AiServicesCta = ({
     return (
         <a
             href={SERVICES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className={`${styles.topBanner} ${dark ? styles.topBannerDark : ''}`}
             aria-label={title}
         >

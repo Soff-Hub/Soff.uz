@@ -600,7 +600,12 @@ const Header = () => {
                                 Frilanserlik xizmatlari
                             </a>
                         </Link>
-                        <a href="/labs" className={styles.navLink}>
+                        <a
+                            href="https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.navLink}
+                        >
                             <TbSparkles className={styles.icon} />
                             AI xizmatlari
                         </a>
