@@ -165,6 +165,9 @@ export default function ProductDefaultPage({ defaultProducts }) {
                 typeof window !== 'undefined'
                     ? window.location.href
                     : 'https://soff.uz',
+            canonicalUrl: defaultProducts?.slug
+                ? `https://soff.uz/product/${defaultProducts.slug}`
+                : undefined,
             author: defaultProducts?.seller
                 ? `${defaultProducts.seller.first_name} ${defaultProducts.seller.last_name}`
                 : 'Soff.uz',
