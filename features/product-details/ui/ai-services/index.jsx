@@ -3,7 +3,7 @@ import { TbArrowRight, TbFileText, TbPhoto, TbPresentation, TbSchool, TbSparkles
 import styles from './style.module.scss';
 
 // Soffia AI dashboard with referral tracking.
-const SERVICES_URL = 'https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73';
+const SERVICES_URL = 'https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73&mode=teacher';
 
 const SERVICES = [
     { label: 'Taqdimot', icon: TbPresentation },
