@@ -811,7 +811,7 @@ const AgentDetail = ({ agent }) => {
                                     <div>
                                         <h3 className={styles.pricingTitle}>Tarifni tanlang</h3>
                                         <span className={styles.pricingSub}>
-                                            Barcha 6 ta agent uchun yagona balans
+                                            Faqat shu agent yoki butun jamoa
                                         </span>
                                     </div>
                                     <div className={styles.periodToggle}>
@@ -923,7 +923,7 @@ const AgentDetail = ({ agent }) => {
                                 <p className={styles.soffBoxText}>
                                     Bitta obuna bilan barcha 6 ta agentdan (Marketolog, Kopirayter,
                                     Dizayner, SMM, Montajor, Targetolog) umumiy kredit hisobidan
-                                    erkin foydalanasiz. Alohida obuna shart emas.
+                                    erkin foydalanasiz. Faqat bitta agent kerak bo‘lsa, uning paketini oling.
                                 </p>
                             </div>
                         </div>

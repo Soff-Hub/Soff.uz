@@ -9,40 +9,48 @@ export const agentImage = (id, variant = 'bust') => `/static/img/agents/${id}-${
 
 export const STUDIO_BG = '#d1c6c5';
 
-// Universal SoffX Agent Pricing Plans (USD + Credits)
+// SoffX pricing: 1 credit = $0.01. Team plans open all 6 agents on one balance;
+// a single-agent package costs the same per credit as Start and opens only that agent.
 export const SOFFX_PLANS = [
     {
         id: 'start',
         name: 'Start',
-        credits: '5 000 kredit',
-        creditsNum: 5000,
-        monthlyPriceUSD: 99,
-        yearlyPriceUSD: 79,
-        features: '5 000 kredit/oy · Barcha 6 ta AI agent · 1080p sifat · Telegram va Instagram integratsiya',
-        tasksEstimate: '~50-80 vazifa',
+        credits: '10 000 kredit',
+        creditsNum: 10000,
+        monthlyPriceUSD: 100,
+        yearlyPriceUSD: 80,
+        features: '10 000 kredit/oy · Barcha 6 ta AI agent · 1080p sifat · Telegram va Instagram integratsiya',
+        tasksEstimate: '~30 post + 6 video',
     },
     {
         id: 'pro',
         name: 'Pro',
         isPopular: true,
-        credits: '10 000 kredit',
-        creditsNum: 10000,
+        credits: '18 000 kredit',
+        creditsNum: 18000,
         monthlyPriceUSD: 149,
         yearlyPriceUSD: 119,
-        features: '10 000 kredit/oy · 4K Full HD & HDR · Ustuvor AI navbat · Brend shablonlar · 5 ta parallel vazifa',
-        tasksEstimate: '~120-180 vazifa',
-    },
-    {
-        id: 'biznes',
-        name: 'Biznes',
-        credits: '25 000 kredit',
-        creditsNum: 25000,
-        monthlyPriceUSD: 199,
-        yearlyPriceUSD: 159,
-        features: '25 000 kredit/oy · Cheksiz tahrirlash · API & Webhook ulanish · 3 ta jamoa a’zosi · VIP tezlik',
-        tasksEstimate: '~300+ vazifa',
+        features: '18 000 kredit/oy · Barcha 6 ta AI agent · 4K Full HD & HDR · Ustuvor AI navbat · Brend shablonlar',
+        tasksEstimate: '~60 post + 12 video',
     },
 ];
+
+const fmtCredits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+// One agent only: $1 = 100 credits, yearly -20%.
+const agentPlan = (name, usd, tasksEstimate) => {
+    const credits = usd * 100;
+    return {
+        id: 'agent',
+        name,
+        credits: `${fmtCredits(credits)} kredit`,
+        creditsNum: credits,
+        monthlyPriceUSD: usd,
+        yearlyPriceUSD: Math.round(usd * 0.8),
+        features: `${fmtCredits(credits)} kredit/oy · Faqat ${name} agenti`,
+        tasksEstimate,
+    };
+};
 
 export const AI_AGENTS = [
     {
@@ -56,7 +64,7 @@ export const AI_AGENTS = [
         about:
             'Xom videolaringizdan tez kesishlar, trend o‘tishlar va musiqa ritmiga mos dinamik Reels tayyorlaydi. Do‘kon, kafe, salon va bloggerlar uchun.',
         skills: ['Reels', 'Subtitr', 'Musiqa ritmi'],
-        costPerTask: '~60-90 kredit / video',
+        costPerTask: '~300-600 kredit / video',
         engine: {
             name: 'SoffX Video Neural Core v2.4',
             model: 'Multi-Modal Video Engine & Whisper',
@@ -76,7 +84,7 @@ export const AI_AGENTS = [
                 type: 'video',
                 title: 'SoffX Motion — "Marketingni hali ham o‘zingiz qilyapsizmi?"',
                 duration: '0:24',
-                credits: '50 kredit',
+                credits: '360 kredit',
                 category: 'SoffX Motion Rolik',
                 videoUrl: '/static/samples/uploaded/soff7.mp4',
                 gradient: 'linear-gradient(135deg, #0f172a 0%, #064e3b 100%)',
@@ -89,7 +97,7 @@ export const AI_AGENTS = [
                 type: 'video',
                 title: 'SoffX AI Jamoa — "3 qadamda marketing bo‘limingiz"',
                 duration: '0:33',
-                credits: '60 kredit',
+                credits: '450 kredit',
                 category: 'AI Mahsulot Relizi',
                 videoUrl: '/static/samples/uploaded/soff3.mp4',
                 gradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)',
@@ -102,7 +110,7 @@ export const AI_AGENTS = [
                 type: 'video',
                 title: 'Ekspert Savol-Javob — "Sotuvni qanday oshirish mumkin?"',
                 duration: '0:44',
-                credits: '45 kredit',
+                credits: '600 kredit',
                 category: 'Ekspert Reels',
                 videoUrl: '/static/samples/uploaded/soff4.mp4',
                 gradient: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
@@ -115,7 +123,7 @@ export const AI_AGENTS = [
                 type: 'video',
                 title: 'Dinamik Kadr — "Diqqat, yangilik siz uchun!"',
                 duration: '0:11',
-                credits: '40 kredit',
+                credits: '300 kredit',
                 category: 'Tezkor Reels',
                 videoUrl: '/static/samples/uploaded/soff14.mp4',
                 gradient: 'linear-gradient(135deg, #7c2d12 0%, #431407 100%)',
@@ -172,7 +180,7 @@ export const AI_AGENTS = [
                     'Telefonda olingan oddiy videolarni ham professional qilib berdi. Subtitr o‘zbekchada xatosiz chiqdi.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('Montajor', 59, '~8 rolik + 3 motion'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'designer',
@@ -180,7 +188,7 @@ export const AI_AGENTS = [
                 role: 'Banner, muqova va stories',
                 category: 'Vizual AI',
                 rating: 4.92,
-                cost: '~35 kredit',
+                cost: '~103 kredit',
                 desc: 'Reels uchun klikbop muqova va bannerlar tayyorlaydi',
             },
             {
@@ -189,7 +197,7 @@ export const AI_AGENTS = [
                 role: 'Sotuvchi matn va ssenariy',
                 category: 'Matn AI',
                 rating: 4.88,
-                cost: '~15 kredit',
+                cost: '~6 kredit',
                 desc: 'Reels ostiga qiziqarli post va chaqiriq (CTA) yozadi',
             },
             {
@@ -198,7 +206,7 @@ export const AI_AGENTS = [
                 role: 'Avto-jadval va nashr',
                 category: 'SMM AI',
                 rating: 4.87,
-                cost: '~25 kredit',
+                cost: '~103 kredit',
                 desc: 'Tayyor rolikni Telegram va Instagramga rejalashtiradi',
             },
             {
@@ -207,7 +215,7 @@ export const AI_AGENTS = [
                 role: 'Meta Ads reklama',
                 category: 'Reklama AI',
                 rating: 4.91,
-                cost: '~40 kredit',
+                cost: '~90 kredit',
                 desc: 'Videoni maqsadli auditoriyaga reklama qilib lid yig‘adi',
             },
         ],
@@ -240,7 +248,7 @@ export const AI_AGENTS = [
         about:
             'Brendingiz ohangida sotadigan matn yozadi: Instagram va Telegram postlari, reklama matnlari, sarlavhalar. Har safar 3 ta kuchli variant beradi.',
         skills: ['Post matni', 'Reklama matni', '3 ta variant'],
-        costPerTask: '~10-20 kredit / post',
+        costPerTask: '~3-9 kredit / post',
         engine: {
             name: 'SoffX Neural Copywriter Core',
             model: 'Claude 3.5 Sonnet & GPT-4o',
@@ -262,7 +270,7 @@ export const AI_AGENTS = [
                 title: 'Soff.uz — Elektron mahsulotlar -20% sotuv posti',
                 category: 'Instagram Sotuv Posti',
                 duration: 'AIDA formulasi',
-                credits: '15 kredit',
+                credits: '6 kredit',
                 imageUrl: '/static/samples/uploaded/soff1.jpg',
                 gradient: 'linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)',
                 handle: '@soff_uz',
@@ -289,7 +297,7 @@ export const AI_AGENTS = [
                 title: 'Soff Study — "Xaker emas Pentester" IT kurs sotuv matni',
                 category: 'Telegram Aksiya Posti',
                 duration: 'Kiberxavfsizlik',
-                credits: '15 kredit',
+                credits: '6 kredit',
                 imageUrl: '/static/samples/uploaded/soff11.jpg',
                 gradient: 'linear-gradient(135deg, #0f766e 0%, #134e4a 100%)',
                 handle: 'Soff Study',
@@ -314,7 +322,7 @@ export const AI_AGENTS = [
                 title: 'SoffCRM — B2B yangi hamkorlik reliz matni',
                 category: 'B2B Press-Reliz',
                 duration: 'B2B Hamkorlik',
-                credits: '20 kredit',
+                credits: '9 kredit',
                 imageUrl: '/static/samples/uploaded/soff8.jpg',
                 gradient: 'linear-gradient(135deg, #c2410c 0%, #7c2d12 100%)',
                 handle: 'SoffCRM',
@@ -337,7 +345,7 @@ export const AI_AGENTS = [
                 title: 'Soff Study — -50% Kiberxavfsizlik kursi sotuv CTA matni',
                 category: 'Direct Response CTA',
                 duration: 'Chegirma Matni',
-                credits: '10 kredit',
+                credits: '3 kredit',
                 imageUrl: '/static/samples/uploaded/soff12.jpg',
                 gradient: 'linear-gradient(135deg, #6b21a8 0%, #3b0764 100%)',
                 handle: 'Soff Study',
@@ -394,7 +402,7 @@ export const AI_AGENTS = [
                 comment: '3 xil variant berishi juda qulay. Biri hazil uslubida, biri jiddiy. Ikkalasi ham sotuv beradi.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('Kopirayter', 19, '~500 matn so‘rovi'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'designer',
@@ -402,7 +410,7 @@ export const AI_AGENTS = [
                 role: 'Banner va vizual kreativ',
                 category: 'Vizual AI',
                 rating: 4.92,
-                cost: '~35 kredit',
+                cost: '~103 kredit',
                 desc: 'Yozilgan matnga mos vizual banner chizadi',
             },
             {
@@ -411,7 +419,7 @@ export const AI_AGENTS = [
                 role: 'Avto-jadval va nashr',
                 category: 'SMM AI',
                 rating: 4.87,
-                cost: '~25 kredit',
+                cost: '~103 kredit',
                 desc: 'Tayyor matnni kanallarga avtomatik joylaydi',
             },
         ],
@@ -444,7 +452,7 @@ export const AI_AGENTS = [
         about:
             'Brend ranglari va uslubida post rasmlari, bannerlar va reklama kreativlarini yaratadi. Logotipingizni qo‘yadi va kerakli o‘lchamda beradi.',
         skills: ['Banner', 'Post rasmi', 'Brend uslubi'],
-        costPerTask: '~30-50 kredit / rasm',
+        costPerTask: '~100-110 kredit / rasm',
         engine: {
             name: 'SoffX Image Synthesis Neural Engine',
             model: 'Imagen 3 & SDXL Turbo High-Res',
@@ -464,7 +472,7 @@ export const AI_AGENTS = [
                 type: 'design',
                 title: 'Soff Study — -50% Kiberxavfsizlik Kursi Aksiya Banneri',
                 duration: '9:16 Stories',
-                credits: '35 kredit',
+                credits: '103 kredit',
                 imageUrl: '/static/samples/uploaded/soff12.jpg',
                 gradient: 'linear-gradient(135deg, #022c22 0%, #064e3b 100%)',
                 category: 'Soff Study Aksiya',
@@ -479,7 +487,7 @@ export const AI_AGENTS = [
                 type: 'design',
                 title: 'Soff.uz — Elektron Mahsulotlarga -20% Katta Savdo',
                 duration: '1:1 Kvadrat',
-                credits: '35 kredit',
+                credits: '103 kredit',
                 imageUrl: '/static/samples/uploaded/soff1.jpg',
                 gradient: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)',
                 category: 'Soff.uz Savdo',
@@ -494,7 +502,7 @@ export const AI_AGENTS = [
                 type: 'design',
                 title: 'Soff Study — "Xaker Emas — Pentester" Kiberxavfsizlik',
                 duration: '9:16 Stories',
-                credits: '35 kredit',
+                credits: '103 kredit',
                 imageUrl: '/static/samples/uploaded/soff11.jpg',
                 gradient: 'linear-gradient(135deg, #090d16 0%, #0f172a 100%)',
                 category: 'Ta’lim & IT Kurs',
@@ -509,7 +517,7 @@ export const AI_AGENTS = [
                 type: 'design',
                 title: 'SoffCRM — Yangi Hamkorlik: Apex Up & SoffCRM',
                 duration: '4:5 Post',
-                credits: '30 kredit',
+                credits: '103 kredit',
                 imageUrl: '/static/samples/uploaded/soff8.jpg',
                 gradient: 'linear-gradient(135deg, #3b0764 0%, #1e1b4b 100%)',
                 category: 'SoffCRM B2B',
@@ -555,7 +563,7 @@ export const AI_AGENTS = [
                 comment: 'Aksiya uchun 5 ta banner kerak edi, 10 daqiqada tayyorlab berdi. Sifati ajoyib.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('Dizayner', 39, '~30 post + 7 rasm'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'editor',
@@ -563,7 +571,7 @@ export const AI_AGENTS = [
                 role: 'Reels va Shorts montaji',
                 category: 'Video AI',
                 rating: 4.9,
-                cost: '~75 kredit',
+                cost: '~450 kredit',
                 desc: 'Bannerlar asosida dinamik video rolik tayyorlaydi',
             },
             {
@@ -572,7 +580,7 @@ export const AI_AGENTS = [
                 role: 'Meta Ads reklama',
                 category: 'Reklama AI',
                 rating: 4.91,
-                cost: '~40 kredit',
+                cost: '~90 kredit',
                 desc: 'Bannerlarni Facebook va Instagramda reklama qiladi',
             },
         ],
@@ -605,7 +613,7 @@ export const AI_AGENTS = [
         about:
             'SoffX AI jamoasi yetakchisi. Biznesingizni tahlil qiladi, maqsadni vazifalarga bo‘ladi, boshqa agentlarga taqsimlaydi va natijani yig‘ib beradi.',
         skills: ['Strategiya', 'Kontent-reja', 'Raqiblar tahlili'],
-        costPerTask: '~40-80 kredit / strategiya',
+        costPerTask: '~300-450 kredit / strategiya',
         engine: {
             name: 'SoffX Strategic Reasoning Engine',
             model: 'Gemini 4 & Claude 3.5 Sonnet',
@@ -625,7 +633,7 @@ export const AI_AGENTS = [
                 type: 'strategy',
                 title: 'SoffCRM — 1 oylik to‘liq marketing va kontent strategiyasi',
                 duration: '4 hafta',
-                credits: '80 kredit',
+                credits: '420 kredit',
                 imageUrl: '/static/samples/uploaded/soff9.jpg',
                 gradient: 'linear-gradient(135deg, #059669 0%, #064e3b 100%)',
                 category: 'Oylik Strategiya',
@@ -639,7 +647,7 @@ export const AI_AGENTS = [
                 type: 'strategy',
                 title: 'Soff.uz — E-Commerce savdo va aksiyalar strategiyasi',
                 duration: 'Oylik Kampaniya',
-                credits: '60 kredit',
+                credits: '360 kredit',
                 imageUrl: '/static/samples/uploaded/soff1.jpg',
                 gradient: 'linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%)',
                 category: 'Tadqiqot & Benchmark',
@@ -653,7 +661,7 @@ export const AI_AGENTS = [
                 type: 'strategy',
                 title: 'Soff Study — Talabalarni jalb qilish lid-voronkasi',
                 duration: 'Lid Voronkasi',
-                credits: '50 kredit',
+                credits: '300 kredit',
                 imageUrl: '/static/samples/uploaded/soff10.jpg',
                 gradient: 'linear-gradient(135deg, #d97706 0%, #78350f 100%)',
                 category: 'Segmentatsiya',
@@ -667,7 +675,7 @@ export const AI_AGENTS = [
                 type: 'strategy',
                 title: 'SoffCRM — B2B hamkorlik va korporativ sotuv rejasi',
                 duration: 'B2B Strategiya',
-                credits: '45 kredit',
+                credits: '300 kredit',
                 imageUrl: '/static/samples/uploaded/soff8.jpg',
                 gradient: 'linear-gradient(135deg, #7c3aed 0%, #3b0764 100%)',
                 category: 'Sotuv Voronkasi',
@@ -713,7 +721,7 @@ export const AI_AGENTS = [
                     'Marketolog bilan gaplashgandan keyin qaysi kanallarga pul tikish aniq bo‘ldi. Butun jamoani boshqarib beradi.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('Marketolog', 39, '~2 to‘liq strategiya'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'copywriter',
@@ -721,7 +729,7 @@ export const AI_AGENTS = [
                 role: 'Post va reklama matnlari',
                 category: 'Matn AI',
                 rating: 4.88,
-                cost: '~15 kredit',
+                cost: '~6 kredit',
                 desc: 'Strategiyadagi mavzular bo‘yicha sotuvchi matnlar yozadi',
             },
             {
@@ -730,7 +738,7 @@ export const AI_AGENTS = [
                 role: 'Banner va vizual kreativ',
                 category: 'Vizual AI',
                 rating: 4.92,
-                cost: '~35 kredit',
+                cost: '~103 kredit',
                 desc: 'Har bir post va aksiya uchun bannerlar yaratadi',
             },
         ],
@@ -763,7 +771,7 @@ export const AI_AGENTS = [
         about:
             'Kontent-rejani tuzadi va postlarni kunlarga taqsimlaydi. Telegram kanalingizga ulanib, tayyor postlarni o‘zi avtomatik joylaydi.',
         skills: ['Kontent-reja', 'Post jadvali', 'Telegram · Instagram'],
-        costPerTask: '~20-40 kredit / reja',
+        costPerTask: '~10-15 kredit / reja',
         engine: {
             name: 'SoffX Publisher & Scheduler Core',
             model: 'Telegram Bot API & Meta Graph AI',
@@ -783,7 +791,7 @@ export const AI_AGENTS = [
                 type: 'smm',
                 title: 'Soff Study — "Pentester kim?" Karusel va Post rejasi',
                 duration: 'Karusel Post',
-                credits: '35 kredit',
+                credits: '415 kredit',
                 imageUrl: '/static/samples/uploaded/soff10.jpg',
                 gradient: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
                 category: 'Karusel & Post',
@@ -797,7 +805,7 @@ export const AI_AGENTS = [
                 type: 'smm',
                 title: 'Soff Study — Bepul Ochiq Dars Stories ssenariysi',
                 duration: '9:16 Stories',
-                credits: '25 kredit',
+                credits: '9 kredit',
                 imageUrl: '/static/samples/uploaded/soff13.jpg',
                 gradient: 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
                 category: 'Stories Zanjiri',
@@ -811,7 +819,7 @@ export const AI_AGENTS = [
                 type: 'smm',
                 title: 'Soff AI Attestatsiya — Interaktiv so‘rovnoma va test',
                 duration: '1:1 Post',
-                credits: '20 kredit',
+                credits: '6 kredit',
                 imageUrl: '/static/samples/uploaded/soff2.jpg',
                 gradient: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
                 category: 'Interaktiv Post',
@@ -825,7 +833,7 @@ export const AI_AGENTS = [
                 type: 'smm',
                 title: 'SoffCRM & Apex Up — Yangi hamkorlik reliz posti',
                 duration: 'Hamkorlik Posti',
-                credits: '25 kredit',
+                credits: '103 kredit',
                 imageUrl: '/static/samples/uploaded/soff8.jpg',
                 gradient: 'linear-gradient(135deg, #0f766e 0%, #115e59 100%)',
                 category: 'Reliz & Avto-post',
@@ -869,7 +877,7 @@ export const AI_AGENTS = [
                 comment: 'Telegram kanalimizga har kuni vaqtida post chiqib turibdi. Ish ancha yengillashdi.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('SMM menejer', 49, '~30 post + 4 karusel'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'copywriter',
@@ -877,7 +885,7 @@ export const AI_AGENTS = [
                 role: 'Post va reklama matnlari',
                 category: 'Matn AI',
                 rating: 4.88,
-                cost: '~15 kredit',
+                cost: '~6 kredit',
                 desc: 'Jadvaldagi barcha postlar matnini tayyorlab beradi',
             },
             {
@@ -886,7 +894,7 @@ export const AI_AGENTS = [
                 role: 'Banner va vizual kreativ',
                 category: 'Vizual AI',
                 rating: 4.92,
-                cost: '~35 kredit',
+                cost: '~103 kredit',
                 desc: 'Har bir post uchun rasmlarni chizadi',
             },
         ],
@@ -919,7 +927,7 @@ export const AI_AGENTS = [
         about:
             'Facebook va Instagram reklamasini sozlaydi: auditoriyani tanlaydi, kunlik byudjetni taklif qiladi va reklama kabinetidagi natijalarni tahlil qiladi.',
         skills: ['Meta Ads', 'Auditoriya', 'Byudjet'],
-        costPerTask: '~35-60 kredit / sozlama',
+        costPerTask: '~60-120 kredit / sozlama',
         engine: {
             name: 'SoffX Meta Ads Optimization Engine',
             model: 'Meta Marketing API & Predictive AI',
@@ -939,7 +947,7 @@ export const AI_AGENTS = [
                 type: 'ads',
                 title: 'Soff Study — Meta Ads (Facebook & Instagram) konversiya reklamasi',
                 duration: 'Konversiya',
-                credits: '40 kredit',
+                credits: '120 kredit',
                 imageUrl: '/static/samples/uploaded/soff12.jpg',
                 gradient: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
                 category: 'Targeting Sozlamasi',
@@ -953,7 +961,7 @@ export const AI_AGENTS = [
                 type: 'ads',
                 title: 'Soff.uz — E-Commerce dinamik savdo va retargeting reklamasi',
                 duration: 'Dinamik Savdo',
-                credits: '35 kredit',
+                credits: '90 kredit',
                 imageUrl: '/static/samples/uploaded/soff1.jpg',
                 gradient: 'linear-gradient(135deg, #eab308 0%, #a16207 100%)',
                 category: 'Optimizatsiya',
@@ -967,7 +975,7 @@ export const AI_AGENTS = [
                 type: 'ads',
                 title: 'Soff Study — Stories formatidagi Bepul Ochiq Dars reklamasi',
                 duration: 'Stories Ads',
-                credits: '30 kredit',
+                credits: '60 kredit',
                 imageUrl: '/static/samples/uploaded/soff13.jpg',
                 gradient: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
                 category: 'Direct Kampaniya',
@@ -981,7 +989,7 @@ export const AI_AGENTS = [
                 type: 'ads',
                 title: 'Soff Study — IT va kiberxavfsizlikka qiziquvchilar tor auditoriyasi',
                 duration: 'Tor Auditoriya',
-                credits: '25 kredit',
+                credits: '90 kredit',
                 imageUrl: '/static/samples/uploaded/soff11.jpg',
                 gradient: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)',
                 category: 'Retargeting',
@@ -1025,7 +1033,7 @@ export const AI_AGENTS = [
                 comment: 'Toshkent bo‘yicha bergan auditoriya sozlamalari bilan lidlar narxi 30% ga arzonlashdi.',
             },
         ],
-        plans: SOFFX_PLANS,
+        plans: [agentPlan('Targetolog', 29, '~500 so‘rov + 45 tahlil'), ...SOFFX_PLANS],
         relatedTeam: [
             {
                 id: 'designer',
@@ -1033,7 +1041,7 @@ export const AI_AGENTS = [
                 role: 'Banner va vizual kreativ',
                 category: 'Vizual AI',
                 rating: 4.92,
-                cost: '~35 kredit',
+                cost: '~103 kredit',
                 desc: 'Reklama kampaniyasi uchun klikbop kreativlar tayyorlaydi',
             },
             {
@@ -1042,7 +1050,7 @@ export const AI_AGENTS = [
                 role: 'Reels va Shorts montaji',
                 category: 'Video AI',
                 rating: 4.9,
-                cost: '~75 kredit',
+                cost: '~450 kredit',
                 desc: 'Reklama uchun dinamik video roliklar yig‘adi',
             },
         ],

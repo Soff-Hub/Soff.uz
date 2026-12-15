@@ -51,7 +51,7 @@ const links = [
         isExternal: false,
     },
     {
-        href: "https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73",
+        href: "https://soffia.uz/uz/dashboard?ref=ref_YT_60FE9C73&mode=student",
         label: "AI xizmatlari",
         icon: <TbSparkles size={20} />,
         isExternal: true,
