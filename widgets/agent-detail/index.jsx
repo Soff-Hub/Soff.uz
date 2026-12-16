@@ -40,7 +40,9 @@ import styles from './style.module.scss';
 
 const AgentDetail = ({ agent }) => {
     const [billingPeriod, setBillingPeriod] = useState('monthly'); // 'monthly' | 'yearly'
-    const [selectedPlanId, setSelectedPlanId] = useState('pro');
+    const [selectedPlanId, setSelectedPlanId] = useState(
+        () => (agent.plans || SOFFX_PLANS).find((p) => p.isPopular)?.id || 'pro'
+    );
     const [activeStyle, setActiveStyle] = useState(agent.styles?.[0] || 'Dinamik');
     const [activeStep, setActiveStep] = useState(0);
     const [isWorkflowPaused, setIsWorkflowPaused] = useState(false);
@@ -811,7 +813,7 @@ const AgentDetail = ({ agent }) => {
                                     <div>
                                         <h3 className={styles.pricingTitle}>Tarifni tanlang</h3>
                                         <span className={styles.pricingSub}>
-                                            Faqat shu agent yoki butun jamoa
+                                            {agent.name} uchun oylik tarif
                                         </span>
                                     </div>
                                     <div className={styles.periodToggle}>
@@ -921,9 +923,9 @@ const AgentDetail = ({ agent }) => {
                                     <h4 className={styles.soffBoxTitle}>Yagona kredit balansi</h4>
                                 </div>
                                 <p className={styles.soffBoxText}>
-                                    Bitta obuna bilan barcha 6 ta agentdan (Marketolog, Kopirayter,
-                                    Dizayner, SMM, Montajor, Targetolog) umumiy kredit hisobidan
-                                    erkin foydalanasiz. Faqat bitta agent kerak bo‘lsa, uning paketini oling.
+                                    Butun jamoa kerakmi? Start ($100, 10 000 kredit) va Pro ($149,
+                                    18 000 kredit) tariflarida 6 ta agentning hammasi (Marketolog,
+                                    Kopirayter, Dizayner, SMM, Montajor, Targetolog) bitta balansda.
                                 </p>
                             </div>
                         </div>
