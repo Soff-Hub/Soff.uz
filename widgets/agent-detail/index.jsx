@@ -30,7 +30,7 @@ import {
     RiForbidLine,
     RiCheckboxCircleLine,
 } from 'react-icons/ri';
-import { AGENT_APP_URL, AGENT_CHAT_URL, agentImage, agentPath } from '~/entities/ai-agent/model';
+import { AGENT_APP_URL, AGENT_CHAT_URL, STATIC_AGENT_PLANS, agentImage, agentPath } from '~/entities/ai-agent/model';
 import AuthModal from '~/features/auth/ui/auth-modal';
 import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
 import { useIsLoggedIn } from '~/features/platform-subscription/model';
@@ -51,7 +51,12 @@ const formatSom = (value) => addPeriodToThousands(value || 0);
 const AgentDetail = ({ agent }) => {
     const agentKey = SOFFX_AGENT_KEYS[agent.id];
     const isLoggedIn = useIsLoggedIn();
-    const { data: plans = [], isLoading: plansLoading } = useAgentPlans(agentKey);
+    const { data: apiPlans = [], isLoading: plansLoading } = useAgentPlans(agentKey);
+    // The admin's tariffs (in so'm, bought here); until it has some, the old prices (in $, the button
+    // opens the agent's chat as before)
+    const staticPlans = STATIC_AGENT_PLANS[agent.id] || [];
+    const isStatic = !plansLoading && apiPlans.length === 0 && staticPlans.length > 0;
+    const plans = apiPlans.length > 0 ? apiPlans : isStatic ? staticPlans : [];
     const [billingPeriod, setBillingPeriod] = useState(PERIOD_MONTH);
     const [selectedPlanId, setSelectedPlanId] = useState(null);
     const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -105,8 +110,18 @@ const AgentDetail = ({ agent }) => {
     const currentPrice = currentPlan ? planMonthlyPrice(currentPlan, billingPeriod) : 0;
     const yearlyDiscount = currentPlan?.yearly_discount || Math.max(0, ...plans.map((p) => p.yearly_discount || 0));
 
+    // A price as the plan is sold: dollars for the old static ones, so'm for the admin's
+    const money = (plan, amount) => (plan?.static ? `$${amount}` : `${formatSom(amount)} so‘m`);
+    const staticChatUrl = currentPlan?.static
+        ? `${AGENT_CHAT_URL}?agent=${agent.id}&plan=${currentPlan.slug}&period=${billingPeriod}`
+        : null;
+
     const handleBuy = () => {
         if (!currentPlan) return;
+        if (currentPlan.static) {
+            window.location.href = staticChatUrl;
+            return;
+        }
         if (!isLoggedIn) {
             setAuthOpen(true);
             return;
@@ -904,32 +919,49 @@ const AgentDetail = ({ agent }) => {
 
                                                 <div className={styles.planPriceRow}>
                                                     <span className={styles.planPrice}>
-                                                        {formatSom(planMonthlyPrice(p, billingPeriod))}
+                                                        {p.static
+                                                            ? `$${planMonthlyPrice(p, billingPeriod)}`
+                                                            : formatSom(planMonthlyPrice(p, billingPeriod))}
                                                     </span>
-                                                    <span className={styles.planCurrency}>so‘m</span>
+                                                    {!p.static && <span className={styles.planCurrency}>so‘m</span>}
                                                     <span className={styles.planUnit}>/ oy</span>
                                                 </div>
                                                 {isYearly && (
                                                     <span className={styles.planYearly}>
-                                                        Yiliga {formatSom(p.yearly_price)} so‘m
+                                                        Yiliga {money(p, p.yearly_price)}
                                                     </span>
                                                 )}
 
-                                                {p.description && (
-                                                    <p className={styles.planFeatures}>{p.description}</p>
+                                                {/* What a month of the credits roughly buys */}
+                                                {p.items?.length > 0 ? (
+                                                    <div className={styles.planFeatures}>
+                                                        <span className={styles.planItemsLead}>Oyiga taxminan:</span>
+                                                        <ul className={styles.planItems}>
+                                                            {p.items.map((item) => (
+                                                                <li key={item}>{item}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                ) : (
+                                                    p.description && <p className={styles.planFeatures}>{p.description}</p>
                                                 )}
                                             </div>
                                         );
                                     })}
                                 </div>
 
+                                <p className={styles.planNote}>
+                                    Ro‘yxat — taxminiy misol. Kreditlar istalgan ishga sarflanadi va faqat
+                                    tayyor natija uchun yechiladi.
+                                </p>
+
                                 {/* CTA Actions */}
                                 <div className={styles.planActions}>
                                     <button type="button" onClick={handleBuy} className={styles.ctaPrimary}>
                                         {currentPlan.name} tarifiga ulanish (
                                         {isYearly
-                                            ? `yiliga ${formatSom(currentPlan.yearly_price)} so‘m`
-                                            : `${formatSom(currentPrice)} so‘m/oy`}
+                                            ? `yiliga ${money(currentPlan, currentPlan.yearly_price)}`
+                                            : `${money(currentPlan, currentPrice)}/oy`}
                                         )
                                         <RiArrowRightLine aria-hidden="true" />
                                     </button>
@@ -993,7 +1025,7 @@ const AgentDetail = ({ agent }) => {
                             {currentPlan.name} · {formatSom(currentPlan.credits)} kredit
                         </span>
                         <span className={styles.mobileStickyAmount}>
-                            <strong>{formatSom(currentPrice)} so‘m</strong>/oy
+                            <strong>{money(currentPlan, currentPrice)}</strong>/oy
                             <span className={styles.mobileStickyMore}>Tariflar ▾</span>
                         </span>
                     </a>

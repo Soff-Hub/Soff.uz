@@ -12,6 +12,64 @@ export const STUDIO_BG = '#d1c6c5';
 // Each agent's tariffs (Mini, Standart, Biznes...) are set in the admin and loaded on the agent
 // page: see features/soffx-agent-plans.
 
+// Until the admin has tariffs for an agent, its page shows these, in dollars, as before: Mini and
+// Standart $1 = 100 credits, Biznes 10% more credits, yearly -20%. `items` say what a month of credits
+// roughly buys, in this agent's own work (costs: post with image ~103 kr, image ~100, carousel ~403,
+// a chat request ~3, a web search ~30, a strategy ~360, montage ~600 a minute, a motion video ~360).
+const TIERS = [
+    { slug: 'mini', name: 'Mini', credits: (usd) => usd * 100 },
+    { slug: 'standart', name: 'Standart', popular: true, credits: (usd) => usd * 100 },
+    { slug: 'biznes', name: 'Biznes', credits: (usd) => Math.round(usd * 1.1) * 100 },
+];
+
+const staticPlans = (agentId, prices, items) =>
+    TIERS.map((tier, i) => ({
+        id: `static-${agentId}-${tier.slug}`,
+        slug: tier.slug,
+        static: true,
+        name: tier.name,
+        is_popular: Boolean(tier.popular),
+        price: prices[i],
+        yearly_price: Math.round(prices[i] * 0.8) * 12,
+        yearly_price_per_month: Math.round(prices[i] * 0.8),
+        yearly_discount: 20,
+        credits: tier.credits(prices[i]),
+        items: items[i],
+    }));
+
+export const STATIC_AGENT_PLANS = {
+    editor: staticPlans('editor', [29, 59, 119], [
+        ['4 daqiqagacha tayyor rolik: masalan, 4 ta 1 daqiqalik Reels', '1 ta 20 soniyalik animatsion (motion) video'],
+        ['8 daqiqagacha tayyor rolik: masalan, 8 ta 1 daqiqalik Reels', '3 ta 20 soniyalik animatsion (motion) video'],
+        ['18 daqiqagacha tayyor rolik: masalan, 18 ta 1 daqiqalik Reels', '6 ta 20 soniyalik animatsion (motion) video'],
+    ]),
+    copywriter: staticPlans('copywriter', [9, 19, 39], [
+        ['250 ta tayyor matn: post, reklama yoki sayt matni'],
+        ['500 ta tayyor matn: post, reklama yoki sayt matni', '10 marta raqobatchilar matnini internetdan o‘rganish'],
+        ['1 200 ta tayyor matn: post, reklama yoki sayt matni', '20 marta raqobatchilar matnini internetdan o‘rganish'],
+    ]),
+    designer: staticPlans('designer', [19, 39, 79], [
+        ['15 ta tayyor post: rasm va unga yozuv', '3 ta alohida rasm: banner yoki muqova'],
+        ['30 ta tayyor post: rasm va unga yozuv', '7 ta alohida rasm: banner yoki muqova'],
+        ['70 ta tayyor post: rasm va unga yozuv', '14 ta alohida rasm: banner yoki muqova'],
+    ]),
+    marketolog: staticPlans('marketolog', [19, 39, 79], [
+        ['1 ta to‘liq marketing strategiya (PDF)', '35 ta savolga internetdan ma’lumot: raqobatchi, narx, trend'],
+        ['2 ta to‘liq marketing strategiya (PDF)', '70 ta savolga internetdan ma’lumot: raqobatchi, narx, trend'],
+        ['5 ta to‘liq marketing strategiya (PDF)', '160 ta savolga internetdan ma’lumot: raqobatchi, narx, trend'],
+    ]),
+    smm: staticPlans('smm', [25, 49, 99], [
+        ['15 ta tayyor post: rasm va unga yozuv', '2 ta karusel: 5–10 slaydli post', 'Kontent-reja va joylash jadvali'],
+        ['30 ta tayyor post: rasm va unga yozuv', '4 ta karusel: 5–10 slaydli post', 'Kontent-reja va joylash jadvali'],
+        ['70 ta tayyor post: rasm va unga yozuv', '9 ta karusel: 5–10 slaydli post', 'Kontent-reja va joylash jadvali'],
+    ]),
+    targetolog: staticPlans('targetolog', [15, 29, 59], [
+        ['250 marta reklama bo‘yicha savol-javob va sozlash', '25 ta auditoriya yoki raqobatchi tahlili'],
+        ['500 marta reklama bo‘yicha savol-javob va sozlash', '45 ta auditoriya yoki raqobatchi tahlili'],
+        ['1 000 marta reklama bo‘yicha savol-javob va sozlash', '110 ta auditoriya yoki raqobatchi tahlili'],
+    ]),
+};
+
 export const AI_AGENTS = [
     {
         id: 'editor',
