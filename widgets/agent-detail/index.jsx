@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Modal, Skeleton } from 'antd';
 import {
     RiArrowRightSLine,
     RiArrowRightUpLine,
@@ -29,20 +30,33 @@ import {
     RiForbidLine,
     RiCheckboxCircleLine,
 } from 'react-icons/ri';
+import { AGENT_APP_URL, AGENT_CHAT_URL, agentImage, agentPath } from '~/entities/ai-agent/model';
+import AuthModal from '~/features/auth/ui/auth-modal';
+import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
+import { useIsLoggedIn } from '~/features/platform-subscription/model';
 import {
-    AGENT_APP_URL,
-    AGENT_CHAT_URL,
-    SOFFX_PLANS,
-    agentImage,
-    agentPath,
-} from '~/entities/ai-agent/model';
+    AgentCheckoutModal,
+    AgentPaidView,
+    PERIOD_MONTH,
+    PERIOD_YEAR,
+    SOFFX_AGENT_KEYS,
+    planMonthlyPrice,
+    useAgentPaymentReturn,
+    useAgentPlans,
+} from '~/features/soffx-agent-plans';
 import styles from './style.module.scss';
 
+const formatSom = (value) => addPeriodToThousands(value || 0);
+
 const AgentDetail = ({ agent }) => {
-    const [billingPeriod, setBillingPeriod] = useState('monthly'); // 'monthly' | 'yearly'
-    const [selectedPlanId, setSelectedPlanId] = useState(
-        () => (agent.plans || SOFFX_PLANS).find((p) => p.isPopular)?.id || 'pro'
-    );
+    const agentKey = SOFFX_AGENT_KEYS[agent.id];
+    const isLoggedIn = useIsLoggedIn();
+    const { data: plans = [], isLoading: plansLoading } = useAgentPlans(agentKey);
+    const [billingPeriod, setBillingPeriod] = useState(PERIOD_MONTH);
+    const [selectedPlanId, setSelectedPlanId] = useState(null);
+    const [checkoutOpen, setCheckoutOpen] = useState(false);
+    const [authOpen, setAuthOpen] = useState(false);
+    const payment = useAgentPaymentReturn({ agentKey, enabled: isLoggedIn });
     const [activeStyle, setActiveStyle] = useState(agent.styles?.[0] || 'Dinamik');
     const [activeStep, setActiveStep] = useState(0);
     const [isWorkflowPaused, setIsWorkflowPaused] = useState(false);
@@ -82,12 +96,23 @@ const AgentDetail = ({ agent }) => {
         }
     };
 
-    const plans = agent.plans || SOFFX_PLANS;
-    const currentPlan = plans.find((p) => p.id === selectedPlanId) || plans[1] || plans[0];
-    const currentPrice =
-        billingPeriod === 'yearly'
-            ? currentPlan.yearlyPriceUSD || 119
-            : currentPlan.monthlyPriceUSD || 149;
+    // The tariffs come from the admin, already in display order. "Ommabop" is preselected; when the
+    // list changes (a tariff taken off sale) the pick falls back to it.
+    const currentPlan =
+        plans.find((p) => p.id === selectedPlanId) || plans.find((p) => p.is_popular) || plans[0] || null;
+    const hasPlans = plans.length > 0;
+    const isYearly = billingPeriod === PERIOD_YEAR;
+    const currentPrice = currentPlan ? planMonthlyPrice(currentPlan, billingPeriod) : 0;
+    const yearlyDiscount = currentPlan?.yearly_discount || Math.max(0, ...plans.map((p) => p.yearly_discount || 0));
+
+    const handleBuy = () => {
+        if (!currentPlan) return;
+        if (!isLoggedIn) {
+            setAuthOpen(true);
+            return;
+        }
+        setCheckoutOpen(true);
+    };
 
     const renderSampleCardContent = (sample) => {
         if (sample.type === 'video') {
@@ -805,88 +830,94 @@ const AgentDetail = ({ agent }) => {
                         </section>
                     </main>
 
-                    {/* Right Sticky Sidebar: Pricing & Plans in USD */}
+                    {/* Right Sticky Sidebar: the agent's tariffs, set in the admin, in so'm */}
                     <aside id="pricing-section" className={styles.sidebar}>
                         <div className={styles.stickyWrap}>
+                            {plansLoading && (
+                                <div className={`${styles.card} ${styles.pricingCard}`}>
+                                    <Skeleton active paragraph={{ rows: 6 }} />
+                                </div>
+                            )}
+                            {hasPlans && (
                             <div className={`${styles.card} ${styles.pricingCard}`}>
                                 <div className={styles.pricingHead}>
                                     <div>
                                         <h3 className={styles.pricingTitle}>Tarifni tanlang</h3>
                                         <span className={styles.pricingSub}>
-                                            {agent.name} uchun oylik tarif
+                                            {agent.name} uchun {isYearly ? 'yillik' : 'oylik'} tarif
                                         </span>
                                     </div>
                                     <div className={styles.periodToggle}>
                                         <button
                                             type="button"
-                                            onClick={() => setBillingPeriod('monthly')}
+                                            onClick={() => setBillingPeriod(PERIOD_MONTH)}
                                             className={`${styles.toggleBtn} ${
-                                                billingPeriod === 'monthly'
-                                                    ? styles.toggleBtnActive
-                                                    : ''
+                                                !isYearly ? styles.toggleBtnActive : ''
                                             }`}>
                                             Oylik
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => setBillingPeriod('yearly')}
+                                            onClick={() => setBillingPeriod(PERIOD_YEAR)}
                                             className={`${styles.toggleBtn} ${
-                                                billingPeriod === 'yearly'
-                                                    ? styles.toggleBtnActive
-                                                    : ''
+                                                isYearly ? styles.toggleBtnActive : ''
                                             }`}>
-                                            Yillik <span className={styles.discountBadge}>-20%</span>
+                                            Yillik{' '}
+                                            {yearlyDiscount > 0 && (
+                                                <span className={styles.discountBadge}>-{yearlyDiscount}%</span>
+                                            )}
                                         </button>
                                     </div>
                                 </div>
 
-                                {/* Plan Options (USD) */}
                                 <div className={styles.plansList}>
                                     {plans.map((p) => {
-                                        const isSelected = selectedPlanId === p.id;
-                                        const price =
-                                            billingPeriod === 'yearly'
-                                                ? p.yearlyPriceUSD || 119
-                                                : p.monthlyPriceUSD || 149;
-
+                                        const isSelected = currentPlan?.id === p.id;
                                         return (
                                             <div
                                                 key={p.id}
+                                                role="radio"
+                                                aria-checked={isSelected}
+                                                tabIndex={0}
                                                 onClick={() => setSelectedPlanId(p.id)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        setSelectedPlanId(p.id);
+                                                    }
+                                                }}
                                                 className={`${styles.planOption} ${
                                                     isSelected ? styles.planOptionSelected : ''
                                                 }`}>
                                                 <div className={styles.planOptionHead}>
                                                     <div className={styles.planNameWrap}>
-                                                        <span className={styles.planName}>
-                                                            {p.name}
-                                                        </span>
+                                                        <span className={styles.planName}>{p.name}</span>
                                                         <span className={styles.creditsPill}>
                                                             <RiCoinsLine aria-hidden="true" />
-                                                            {p.credits}
+                                                            {formatSom(p.credits)} kredit
                                                         </span>
                                                     </div>
-                                                    {p.isPopular && (
-                                                        <span className={styles.popularBadge}>
-                                                            Ommabop
-                                                        </span>
+                                                    {p.is_popular && (
+                                                        <span className={styles.popularBadge}>Ommabop</span>
                                                     )}
                                                 </div>
 
                                                 <div className={styles.planPriceRow}>
-                                                    <span className={styles.planDollar}>$</span>
                                                     <span className={styles.planPrice}>
-                                                        {price}
+                                                        {formatSom(planMonthlyPrice(p, billingPeriod))}
                                                     </span>
+                                                    <span className={styles.planCurrency}>so‘m</span>
                                                     <span className={styles.planUnit}>/ oy</span>
-                                                    {p.tasksEstimate && (
-                                                        <span className={styles.planTasksEstimate}>
-                                                            ({p.tasksEstimate})
-                                                        </span>
-                                                    )}
                                                 </div>
+                                                {isYearly && (
+                                                    <span className={styles.planYearly}>
+                                                        Yiliga {formatSom(p.yearly_price)} so‘m
+                                                    </span>
+                                                )}
 
-                                                <p className={styles.planFeatures}>{p.features}</p>
+                                                {p.description && (
+                                                    <p className={styles.planFeatures}>{p.description}</p>
+                                                )}
                                             </div>
                                         );
                                     })}
@@ -894,12 +925,14 @@ const AgentDetail = ({ agent }) => {
 
                                 {/* CTA Actions */}
                                 <div className={styles.planActions}>
-                                    <a
-                                        href={`${AGENT_CHAT_URL}?agent=${agent.id}&plan=${selectedPlanId}&period=${billingPeriod}`}
-                                        className={styles.ctaPrimary}>
-                                        {currentPlan.name} tarifiga ulanish (${currentPrice}/oy)
+                                    <button type="button" onClick={handleBuy} className={styles.ctaPrimary}>
+                                        {currentPlan.name} tarifiga ulanish (
+                                        {isYearly
+                                            ? `yiliga ${formatSom(currentPlan.yearly_price)} so‘m`
+                                            : `${formatSom(currentPrice)} so‘m/oy`}
+                                        )
                                         <RiArrowRightLine aria-hidden="true" />
-                                    </a>
+                                    </button>
 
                                     <a
                                         href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
@@ -911,10 +944,30 @@ const AgentDetail = ({ agent }) => {
                                 {/* Guarantees */}
                                 <ul className={styles.guaranteeList}>
                                     <li>Kredit faqat tasdiqlangan natija uchun yechiladi</li>
-                                    <li>Istalgan vaqtda tarifni o‘zgartirish yoki bekor qilish</li>
-                                    <li>Xavfsiz to‘lov: Visa · Mastercard · Uzcard · Humo · Click</li>
+                                    <li>
+                                        {isYearly
+                                            ? 'Kreditlar har oy tushadi, yil uchun bir martalik to‘lov'
+                                            : 'Bir martalik to‘lov: kartadan avtomatik yechilmaydi'}
+                                    </li>
+                                    <li>Xavfsiz to‘lov: Uzcard · Humo · Click · Payme</li>
                                 </ul>
                             </div>
+                            )}
+
+                            {/* No tariffs on sale for this agent: the card is hidden, the free trial stays */}
+                            {!plansLoading && !hasPlans && (
+                                <div className={`${styles.card} ${styles.pricingCard}`}>
+                                    <h3 className={styles.pricingTitle}>{agent.name} bilan ishlash</h3>
+                                    <div className={styles.planActions}>
+                                        <a
+                                            href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
+                                            className={styles.ctaPrimary}>
+                                            100 bepul kredit bilan sinab ko‘rish
+                                            <RiArrowRightLine aria-hidden="true" />
+                                        </a>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* SoffX Unified Balance Box */}
                             <div className={`${styles.card} ${styles.soffBox}`}>
@@ -923,9 +976,8 @@ const AgentDetail = ({ agent }) => {
                                     <h4 className={styles.soffBoxTitle}>Yagona kredit balansi</h4>
                                 </div>
                                 <p className={styles.soffBoxText}>
-                                    Butun jamoa kerakmi? Start ($100, 10 000 kredit) va Pro ($149,
-                                    18 000 kredit) tariflarida 6 ta agentning hammasi (Marketolog,
-                                    Kopirayter, Dizayner, SMM, Montajor, Targetolog) bitta balansda.
+                                    Tarif kreditlari Soffx’dagi yagona balansingizga tushadi. Bir nechta
+                                    agent olsangiz ham, hammasi shu bitta balansdan ishlaydi.
                                 </p>
                             </div>
                         </div>
@@ -934,23 +986,81 @@ const AgentDetail = ({ agent }) => {
             </div>
 
             {/* Mobile Sticky Bottom Conversion Bar (<= 900px) */}
-            <div className={styles.mobileStickyBar}>
-                <a href="#pricing-section" className={styles.mobileStickyPrice}>
-                    <span className={styles.mobileStickyPlanName}>
-                        {currentPlan.name} · {currentPlan.credits}
-                    </span>
-                    <span className={styles.mobileStickyAmount}>
-                        <strong>${currentPrice}</strong>/oy
-                        <span className={styles.mobileStickyMore}>Tariflar ▾</span>
-                    </span>
-                </a>
-                <a
-                    href={`${AGENT_CHAT_URL}?agent=${agent.id}&plan=${selectedPlanId}&period=${billingPeriod}`}
-                    className={styles.mobileStickyBtn}>
-                    <RiFlashlightFill aria-hidden="true" />
-                    Boshlash
-                </a>
-            </div>
+            {hasPlans && (
+                <div className={styles.mobileStickyBar}>
+                    <a href="#pricing-section" className={styles.mobileStickyPrice}>
+                        <span className={styles.mobileStickyPlanName}>
+                            {currentPlan.name} · {formatSom(currentPlan.credits)} kredit
+                        </span>
+                        <span className={styles.mobileStickyAmount}>
+                            <strong>{formatSom(currentPrice)} so‘m</strong>/oy
+                            <span className={styles.mobileStickyMore}>Tariflar ▾</span>
+                        </span>
+                    </a>
+                    <button type="button" onClick={handleBuy} className={styles.mobileStickyBtn}>
+                        <RiFlashlightFill aria-hidden="true" />
+                        Ulanish
+                    </button>
+                </div>
+            )}
+
+            <AgentCheckoutModal
+                open={checkoutOpen && Boolean(currentPlan)}
+                agent={agent}
+                agentKey={agentKey}
+                plan={currentPlan}
+                period={billingPeriod}
+                onClose={() => setCheckoutOpen(false)}
+            />
+
+            <AuthModal
+                open={authOpen}
+                onClose={() => setAuthOpen(false)}
+                onGoogleSuccessNavigateTo={agentPath(agent.id)}
+                onSuccess={() => {
+                    setAuthOpen(false);
+                    setCheckoutOpen(true);
+                }}
+            />
+
+            {/* Back from Click or Payme: the purchase is looked up in agents/my/ */}
+            <Modal
+                open={payment.status !== 'idle'}
+                centered
+                footer={null}
+                width={440}
+                closable={payment.status !== 'checking'}
+                maskClosable={payment.status !== 'checking'}
+                onCancel={payment.reset}>
+                {payment.status === 'checking' && (
+                    <div className={styles.paymentState}>
+                        <Skeleton.Avatar active size={48} shape="circle" />
+                        <p>To‘lov tekshirilmoqda…</p>
+                    </div>
+                )}
+                {payment.status === 'paid' && (
+                    <AgentPaidView
+                        agent={agent}
+                        purchase={payment.purchase}
+                        planName={plans.find((p) => p.id === payment.purchase?.plan)?.name}
+                        onClose={payment.reset}
+                    />
+                )}
+                {payment.status === 'failed' && (
+                    <div className={styles.paymentState}>
+                        <h3>To‘lov o‘tmadi</h3>
+                        <p>{payment.purchase?.error_note || 'Pul yechilmadi. Qaytadan urinib ko‘ring.'}</p>
+                    </div>
+                )}
+                {payment.status === 'timeout' && (
+                    <div className={styles.paymentState}>
+                        <h3>To‘lov hali tasdiqlanmadi</h3>
+                        <p>
+                            To‘lov tasdiqlangach agent avtomatik ochiladi. Birozdan so‘ng sahifani yangilang.
+                        </p>
+                    </div>
+                )}
+            </Modal>
 
             {/* Interactive Sample Preview Modal */}
             {activeSample && (() => {

@@ -9,57 +9,8 @@ export const agentImage = (id, variant = 'bust') => `/static/img/agents/${id}-${
 
 export const STUDIO_BG = '#d1c6c5';
 
-// SoffX pricing: 1 credit = $0.01. Team plans open all 6 agents on one balance.
-// Agent pages sell that agent's own plans (agentPlans below).
-export const SOFFX_PLANS = [
-    {
-        id: 'start',
-        name: 'Start',
-        credits: '10 000 kredit',
-        creditsNum: 10000,
-        monthlyPriceUSD: 100,
-        yearlyPriceUSD: 80,
-        features: '10 000 kredit/oy · Barcha 6 ta AI agent · 1080p sifat · Telegram va Instagram integratsiya',
-        tasksEstimate: '~30 post + 6 video',
-    },
-    {
-        id: 'pro',
-        name: 'Pro',
-        isPopular: true,
-        credits: '18 000 kredit',
-        creditsNum: 18000,
-        monthlyPriceUSD: 149,
-        yearlyPriceUSD: 119,
-        features: '18 000 kredit/oy · Barcha 6 ta AI agent · 4K Full HD & HDR · Ustuvor AI navbat · Brend shablonlar',
-        tasksEstimate: '~60 post + 12 video',
-    },
-];
-
-const fmtCredits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-
-// One agent's own plans. Mini and Standart: $1 = 100 credits; Biznes adds 10% more credits.
-// Yearly is -20%. `work` is what a month of that plan buys, in this agent's terms.
-const AGENT_TIERS = [
-    { id: 'mini', name: 'Mini', credits: (usd) => usd * 100 },
-    { id: 'standart', name: 'Standart', isPopular: true, credits: (usd) => usd * 100 },
-    { id: 'biznes', name: 'Biznes', credits: (usd) => Math.round(usd * 1.1) * 100 },
-];
-
-const agentPlans = (prices, work) =>
-    AGENT_TIERS.map((tier, i) => {
-        const usd = prices[i];
-        const credits = tier.credits(usd);
-        return {
-            id: tier.id,
-            name: tier.name,
-            isPopular: tier.isPopular,
-            credits: `${fmtCredits(credits)} kredit`,
-            creditsNum: credits,
-            monthlyPriceUSD: usd,
-            yearlyPriceUSD: Math.round(usd * 0.8),
-            features: `Oyiga: ${work[i]}`,
-        };
-    });
+// Each agent's tariffs (Mini, Standart, Biznes...) are set in the admin and loaded on the agent
+// page: see features/soffx-agent-plans.
 
 export const AI_AGENTS = [
     {
@@ -189,7 +140,6 @@ export const AI_AGENTS = [
                     'Telefonda olingan oddiy videolarni ham professional qilib berdi. Subtitr o‘zbekchada xatosiz chiqdi.',
             },
         ],
-        plans: agentPlans([29, 59, 119], ['~4 daqiqa montaj + 1 motion video', '~8 daqiqa montaj + 3 motion video', '~18 daqiqa montaj + 6 motion video']),
         relatedTeam: [
             {
                 id: 'designer',
@@ -411,7 +361,6 @@ export const AI_AGENTS = [
                 comment: '3 xil variant berishi juda qulay. Biri hazil uslubida, biri jiddiy. Ikkalasi ham sotuv beradi.',
             },
         ],
-        plans: agentPlans([9, 19, 39], ['~250 ta matn: post, reklama, sayt', '~500 ta matn + 10 ta raqobatchi tahlili', '~1 200 ta matn + 20 ta raqobatchi tahlili']),
         relatedTeam: [
             {
                 id: 'designer',
@@ -572,7 +521,6 @@ export const AI_AGENTS = [
                 comment: 'Aksiya uchun 5 ta banner kerak edi, 10 daqiqada tayyorlab berdi. Sifati ajoyib.',
             },
         ],
-        plans: agentPlans([19, 39, 79], ['~15 ta post + 3 ta rasm', '~30 ta post + 7 ta rasm', '~70 ta post + 14 ta rasm']),
         relatedTeam: [
             {
                 id: 'editor',
@@ -730,7 +678,6 @@ export const AI_AGENTS = [
                     'Marketolog bilan gaplashgandan keyin qaysi kanallarga pul tikish aniq bo‘ldi. Butun jamoani boshqarib beradi.',
             },
         ],
-        plans: agentPlans([19, 39, 79], ['1 ta to‘liq strategiya + 35 ta tadqiqot', '2 ta to‘liq strategiya + 70 ta tadqiqot', '5 ta to‘liq strategiya + 160 ta tadqiqot']),
         relatedTeam: [
             {
                 id: 'copywriter',
@@ -886,7 +833,6 @@ export const AI_AGENTS = [
                 comment: 'Telegram kanalimizga har kuni vaqtida post chiqib turibdi. Ish ancha yengillashdi.',
             },
         ],
-        plans: agentPlans([25, 49, 99], ['~15 ta post + 2 ta karusel', '~30 ta post + 4 ta karusel', '~70 ta post + 9 ta karusel']),
         relatedTeam: [
             {
                 id: 'copywriter',
@@ -1042,7 +988,6 @@ export const AI_AGENTS = [
                 comment: 'Toshkent bo‘yicha bergan auditoriya sozlamalari bilan lidlar narxi 30% ga arzonlashdi.',
             },
         ],
-        plans: agentPlans([15, 29, 59], ['~250 ta so‘rov + 25 ta auditoriya tahlili', '~500 ta so‘rov + 45 ta auditoriya tahlili', '~1 000 ta so‘rov + 110 ta auditoriya tahlili']),
         relatedTeam: [
             {
                 id: 'designer',
