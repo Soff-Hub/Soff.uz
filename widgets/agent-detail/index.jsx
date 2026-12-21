@@ -969,8 +969,10 @@ const AgentDetail = ({ agent }) => {
                                     <a
                                         href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
                                         className={styles.ctaSecondary}>
-                                        100 bepul kredit bilan sinab ko‘rish
+                                        1 500 bepul kredit bilan sinab ko‘rish
                                     </a>
+                                    {/* The demo opens once a bank card is bound (nothing is charged) */}
+                                    <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
                                 </div>
 
                                 {/* Guarantees */}
@@ -994,9 +996,10 @@ const AgentDetail = ({ agent }) => {
                                         <a
                                             href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
                                             className={styles.ctaPrimary}>
-                                            100 bepul kredit bilan sinab ko‘rish
+                                            1 500 bepul kredit bilan sinab ko‘rish
                                             <RiArrowRightLine aria-hidden="true" />
                                         </a>
+                                        <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
                                     </div>
                                 </div>
                             )}

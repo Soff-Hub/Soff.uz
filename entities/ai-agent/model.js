@@ -294,13 +294,13 @@ export const AI_AGENTS = [
                 headline: 'Marketing jamoasini bitta obunaga jamlash vaqti keldi! 🚀',
                 bodySnippet:
                     'Har oy kopirayter, dizayner, montajor va targetologga millionlab pul sarflashdan charchadingizmi? SoffX AI barcha 6 ta mutaxassis vazifasini 1 daqiqada sifatli bajaradi.',
-                cta: '👉 Hoziroq soff.uz ga kiring va 100 bepul kredit bilan sinab ko‘ring!',
+                cta: '👉 Hoziroq soff.uz ga kiring va 1 500 bepul kredit bilan sinab ko‘ring!',
                 hashtags: '#soffx #ai #marketing #biznes #avtomatlashtirish #toshkent',
                 metrics: '❤️ 2,840 · 💬 142 · ✈️ 98',
                 badgeText: 'AIDA formulasi',
                 fullContent: {
                     variant1:
-                        '🚀 Marketing jamoasini bitta obunaga jamlash vaqti keldi!\n\nHar oy kopirayter, grafik dizayner, video montajor va targetolog qidirishdan yoki ularga millionlab oylik to‘lashdan charchadingizmi?\n\nSoffX AI sizga 6 ta to‘liq avtonom mutaxassisni taqdim etadi: bir necha daqiqada sotuvchi matn, 4K banner, Reels montaj va reklama auditoriyasi tayyor bo‘ladi!\n\n👉 Hoziroq soff.uz ga kiring va 100 bepul kredit bilan sinab ko‘ring!\n\n#soffx #ai #marketing #biznes #avtomatlashtirish #toshkent',
+                        '🚀 Marketing jamoasini bitta obunaga jamlash vaqti keldi!\n\nHar oy kopirayter, grafik dizayner, video montajor va targetolog qidirishdan yoki ularga millionlab oylik to‘lashdan charchadingizmi?\n\nSoffX AI sizga 6 ta to‘liq avtonom mutaxassisni taqdim etadi: bir necha daqiqada sotuvchi matn, 4K banner, Reels montaj va reklama auditoriyasi tayyor bo‘ladi!\n\n👉 Hoziroq soff.uz ga kiring va 1 500 bepul kredit bilan sinab ko‘ring!\n\n#soffx #ai #marketing #biznes #avtomatlashtirish #toshkent',
                     variant2:
                         'Biznesingiz tezroq o‘sishi kerak, lekin kontentga vaqt yetmayaptimi? ⏱️\n\nSoffX AI yordamida har kuni sifatli Reels montaj qiling, Instagram va Telegram uchun sotuvchi postlar yozdiring va reklama byudjetini tejang.\n\nBitta yagona kredit balansi — barcha 6 ta agent uchun yetarli!\n\n🔗 Profil bio’sidagi havola orqali bepul boshlang.',
                     variant3:
@@ -346,13 +346,13 @@ export const AI_AGENTS = [
                 headline: 'Target va SMM xarajatlarini 5 barobarga tejang! 💸',
                 bodySnippet:
                     '6 ta sun’iy intellekt xodimi 24/7 siz uchun post yozadi, video montaj qiladi va reklama auditoriyasini sozlaydi. Tayyor natija 1 daqiqada.',
-                cta: '👉 100 bepul kredit bilan sinab ko‘ring!',
+                cta: '👉 1 500 bepul kredit bilan sinab ko‘ring!',
                 hashtags: '#soffx #marketingai #leadgen',
                 metrics: 'CTR: 5.2% · CPL: $0.38 · 480+ lid',
                 badgeText: 'B2B Reliz',
                 fullContent: {
                     variant1:
-                        'SMM va reklama agentliklariga har oy millionlab pul sarflab, natijadan qoniqmayapsizmi?\n\nSoffX AI bilan marketing xarajatlaringizni 80% ga kamaytiring!\n\n🔹 Sotuvchi postlar va ssenariylar\n🔹 Reels va Shorts avtomatik montaji\n🔹 4K reklama bannerlari\n🔹 Aniq nishonga uruvchi target auditoriya\n\n🔥 Hoziroq bepul sinab ko‘ring — birinchi 100 kredit sovg‘a!\n\nPastdagi tugmani bosing va darhol boshlang!',
+                        'SMM va reklama agentliklariga har oy millionlab pul sarflab, natijadan qoniqmayapsizmi?\n\nSoffX AI bilan marketing xarajatlaringizni 80% ga kamaytiring!\n\n🔹 Sotuvchi postlar va ssenariylar\n🔹 Reels va Shorts avtomatik montaji\n🔹 4K reklama bannerlari\n🔹 Aniq nishonga uruvchi target auditoriya\n\n🔥 Hoziroq bepul sinab ko‘ring — birinchi 1 500 kredit sovg‘a!\n\nPastdagi tugmani bosing va darhol boshlang!',
                 },
             },
             {

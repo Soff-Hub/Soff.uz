@@ -2338,6 +2338,14 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 }
 
+.trialNote {
+    margin: -2px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    color: #64748b;
+}
+
 /* Guarantees List */
 .guaranteeList {
     list-style: none;
