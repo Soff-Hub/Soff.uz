@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Avatar, Button, Layout, Menu } from 'antd';
-import { RiShoppingBasketFill } from 'react-icons/ri';
+import { RiRobot2Line, RiShoppingBasketFill } from 'react-icons/ri';
 import { FaTruck } from 'react-icons/fa';
 import { PiSignOutBold } from 'react-icons/pi';
 import { FaRegUserCircle } from 'react-icons/fa';
@@ -64,6 +64,18 @@ function Sidebar({ collapsed, onChangeCollapse }) {
                     <Link href={'/account/sellerproducts'}>
                         <a style={!isAuthorized ? disableLinkStyle : {}}>
                             Sotib olinganlar
+                        </a>
+                    </Link>
+                ),
+            },
+            {
+                key: 'agents',
+                icon: <RiRobot2Line size={20} />,
+                disabled: !isAuthorized,
+                label: (
+                    <Link href={'/account/agents'}>
+                        <a style={!isAuthorized ? disableLinkStyle : {}}>
+                            Agent xaridlari
                         </a>
                     </Link>
                 ),

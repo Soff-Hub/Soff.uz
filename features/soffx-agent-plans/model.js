@@ -11,6 +11,14 @@ export const SOFFX_AGENT_KEYS = {
     marketolog: 'all',
 };
 
+// The backend agent key → the Soff.uz agent page id (`all` is the whole team, sold by Marketolog)
+export const AGENT_PAGE_BY_KEY = Object.fromEntries(Object.entries(SOFFX_AGENT_KEYS).map(([page, key]) => [key, page]));
+
+// The purchase history (`agents/purchases/`), refreshed once a Click or Payme payment is confirmed
+export const AGENT_PURCHASES_QUERY_KEY = ['soffx-agent-purchases'];
+
+export const AGENT_PURCHASES_URL = '/account/agents';
+
 export const agentPlansQueryKey = (agentKey) => ['soffx-agent-plans', agentKey];
 
 export const useAgentPlans = (agentKey) =>

@@ -13,6 +13,14 @@ export const fetchAgentPlans = async (agent) => {
 // → 201 purchase; with Click and Payme it also has `url` to open.
 export const buyAgentPlan = (body) => api.post(`${BASE}buy/`, body).then((res) => res.data);
 
+// Every Soffx agent the user has bought, expired ones too, newest first: {count, next, previous, results}.
+// Only paid purchases come; a refunded one stays, with nothing marking the refund.
+export const fetchAgentPurchases = async ({ limit = 10, offset = 0 } = {}) => {
+    const { data } = await api.get(`${BASE}purchases/`, { params: { limit, offset } });
+    if (Array.isArray(data)) return { count: data.length, results: data };
+    return { count: data?.count ?? 0, results: data?.results || [] };
+};
+
 // The user's agent purchases. Read defensively: a plain list or a paginated one.
 export const fetchMyAgents = async () => {
     const { data } = await api.get(`${BASE}my/`);

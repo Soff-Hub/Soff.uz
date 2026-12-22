@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { useQueryClient } from '@tanstack/react-query';
 import { fetchMyAgents } from './api';
-import { PAYMENT_QUERY_PARAM } from './model';
+import { AGENT_PURCHASES_QUERY_KEY, PAYMENT_QUERY_PARAM } from './model';
 
 const POLL_INTERVAL = 3000;
 const POLL_ATTEMPTS = 20; // about a minute
@@ -30,6 +31,7 @@ export const useAgentPaymentReturn = ({ agentKey, enabled }) => {
     const router = useRouter();
     const marked = router.isReady && router.query[PAYMENT_QUERY_PARAM] != null;
     const [state, setState] = useState({ status: 'idle', purchase: null });
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         if (!marked || !enabled || !agentKey) return undefined;
@@ -48,6 +50,8 @@ export const useAgentPaymentReturn = ({ agentKey, enabled }) => {
         const finish = (status, purchase) => {
             if (cancelled) return;
             setState({ status, purchase });
+            // The purchase history shows the new one now that the payment has come
+            if (status === 'paid') queryClient.invalidateQueries({ queryKey: AGENT_PURCHASES_QUERY_KEY });
             clearMark();
         };
 
