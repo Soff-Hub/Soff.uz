@@ -485,11 +485,23 @@ const AgentDetail = ({ agent }) => {
                             </section>
                         )}
 
-                        {/* 3. What it does, and the honest limits under it */}
+                        {/* 3. What it does: how a task goes, what it can take on, and the honest limits */}
                         <section className={styles.card}>
                             <div className={styles.sectionHeader}>
                                 <h2 className={styles.sectionTitle}>Nima qiladi</h2>
                             </div>
+                            {processSteps.length > 0 && (
+                                <ol className={styles.flow} aria-label="Ish tartibi">
+                                    {processSteps.map((step, idx) => (
+                                        <li key={step.step || idx} className={styles.flowStep} title={step.desc}>
+                                            <span className={styles.flowNum} aria-hidden="true">
+                                                {idx + 1}
+                                            </span>
+                                            {step.title}
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
                             <ul className={styles.doList}>
                                 {canDoItems.map((item) => (
                                     <li key={item}>
@@ -516,29 +528,7 @@ const AgentDetail = ({ agent }) => {
                             )}
                         </section>
 
-                        {/* 4. How it works: a real sequence, so the steps are numbered */}
-                        {processSteps.length > 0 && (
-                            <section className={styles.card}>
-                                <div className={styles.sectionHeader}>
-                                    <h2 className={styles.sectionTitle}>Qanday ishlaydi</h2>
-                                </div>
-                                <ol className={styles.steps}>
-                                    {processSteps.map((step, idx) => (
-                                        <li key={step.step || idx} className={styles.stepItem}>
-                                            <span className={styles.stepNum} aria-hidden="true">
-                                                {idx + 1}
-                                            </span>
-                                            <div>
-                                                <h3 className={styles.stepName}>{step.title}</h3>
-                                                <p className={styles.stepText}>{step.desc}</p>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ol>
-                            </section>
-                        )}
-
-                        {/* 5. The rest of the team, on the same credits */}
+                        {/* 4. The rest of the team, on the same credits */}
                         {(agent.relatedTeam || []).length > 0 && (
                             <section className={styles.relatedSection}>
                                 <div className={styles.relatedHead}>
