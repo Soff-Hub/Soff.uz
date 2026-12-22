@@ -1,17 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Modal, Skeleton } from 'antd';
 import {
-    RiArrowRightSLine,
     RiArrowRightUpLine,
     RiCheckLine,
     RiCloseLine,
-    RiStarFill,
     RiPlayFill,
-    RiTimeLine,
     RiShieldCheckLine,
     RiSparklingFill,
-    RiCpuLine,
     RiFlashlightFill,
     RiCoinsLine,
     RiArrowRightLine,
@@ -20,17 +16,8 @@ import {
     RiMusic2Line,
     RiFileCopyLine,
     RiBarChartBoxLine,
-    RiCalendarLine,
-    RiFocus3Line,
-    RiUploadCloud2Line,
-    RiDownloadCloud2Line,
-    RiTranslate2,
-    RiPaletteLine,
-    RiMagicLine,
-    RiForbidLine,
-    RiCheckboxCircleLine,
 } from 'react-icons/ri';
-import { AGENT_APP_URL, AGENT_CHAT_URL, STATIC_AGENT_PLANS, agentImage, agentPath } from '~/entities/ai-agent/model';
+import { AGENT_APP_URL, AGENT_CHAT_URL, STATIC_AGENT_PLANS, STUDIO_BG, agentImage, agentPath } from '~/entities/ai-agent/model';
 import AuthModal from '~/features/auth/ui/auth-modal';
 import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
 import { useIsLoggedIn } from '~/features/platform-subscription/model';
@@ -62,11 +49,6 @@ const AgentDetail = ({ agent }) => {
     const [checkoutOpen, setCheckoutOpen] = useState(false);
     const [authOpen, setAuthOpen] = useState(false);
     const payment = useAgentPaymentReturn({ agentKey, enabled: isLoggedIn });
-    const [activeStyle, setActiveStyle] = useState(agent.styles?.[0] || 'Dinamik');
-    const [activeStep, setActiveStep] = useState(0);
-    const [isWorkflowPaused, setIsWorkflowPaused] = useState(false);
-    const [activeCanDoIdx, setActiveCanDoIdx] = useState(0);
-    const [isCanDoPaused, setIsCanDoPaused] = useState(false);
     const [activeSample, setActiveSample] = useState(null);
     const [activeModalTab, setActiveModalTab] = useState('visual'); // 'visual' | 'text'
     const [activeVariantTab, setActiveVariantTab] = useState('variant1');
@@ -75,23 +57,11 @@ const AgentDetail = ({ agent }) => {
     const processSteps = agent.processSteps || [];
     const canDoItems = agent.canDo || agent.abilities || [];
 
-    // Live auto-playing workflow motion (1 -> 2 -> 3 -> 4), pauses on hover/click
-    useEffect(() => {
-        if (isWorkflowPaused || processSteps.length <= 1) return undefined;
-        const timer = setInterval(() => {
-            setActiveStep((prev) => (prev + 1) % processSteps.length);
-        }, 1600);
-        return () => clearInterval(timer);
-    }, [isWorkflowPaused, processSteps.length]);
-
-    // Subtle live spotlight cycling through capabilities so visitors immediately see interactivity
-    useEffect(() => {
-        if (isCanDoPaused || canDoItems.length <= 1) return undefined;
-        const timer = setInterval(() => {
-            setActiveCanDoIdx((prev) => (prev + 1) % canDoItems.length);
-        }, 1700);
-        return () => clearInterval(timer);
-    }, [isCanDoPaused, canDoItems.length]);
+    const openSample = (sample) => {
+        setActiveSample(sample);
+        setActiveVariantTab('variant1');
+        setActiveModalTab(sample.type === 'copy' || sample.fullContent ? 'text' : 'visual');
+    };
 
     const handleCopyText = (text, key) => {
         if (typeof window !== 'undefined' && navigator?.clipboard?.writeText) {
@@ -430,419 +400,184 @@ const AgentDetail = ({ agent }) => {
                 <div className={styles.layout}>
                     {/* Left Column */}
                     <main className={styles.mainContent}>
-                        {/* 1. Header Card */}
-                        <section className={styles.card}>
-                            <div className={styles.headerGrid}>
-                                <div className={`${styles.agentAvatarWrap} ${styles.headerAvatarArea}`}>
-                                    <img
-                                        src={agentImage(agent.id, 'bust')}
-                                        alt={agent.name}
-                                        width={80}
-                                        height={80}
-                                        className={styles.agentAvatar}
-                                    />
-                                    <span className={styles.onlineDot} title="AI Onlayn 24/7" />
-                                </div>
-
-                                <div className={styles.headerBadgesArea}>
-                                    <div className={styles.badgeRow}>
-                                        <span
-                                            className={styles.catBadge}
-                                            style={{
-                                                backgroundColor: `${agent.badgeColor || '#00a44f'}18`,
-                                                color: agent.badgeColor || '#00a44f',
-                                            }}>
-                                            <RiSparklingFill aria-hidden="true" />
-                                            {agent.badges?.[0] || agent.category}
-                                        </span>
-                                        {agent.badges?.[1] && (
-                                            <span className={styles.subBadge}>{agent.badges[1]}</span>
-                                        )}
-                                        {agent.costPerTask && (
-                                            <span className={styles.costBadge}>
-                                                <RiCoinsLine aria-hidden="true" />
-                                                {agent.costPerTask}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className={styles.headerTitleArea}>
-                                    <h1 className={styles.title}>{agent.title || agent.name}</h1>
-                                </div>
-
-                                <p className={`${styles.about} ${styles.headerAboutArea}`}>{agent.about}</p>
-
-                                <div className={styles.headerActionArea}>
-                                    <a
-                                        href={`${AGENT_CHAT_URL}?agent=${agent.id}`}
-                                        className={styles.enginePrimaryBtn}>
-                                        <RiFlashlightFill aria-hidden="true" />
-                                        Agent bilan ishlash
-                                    </a>
-                                </div>
+                        {/* 1. Hero: who the agent is, in one breath */}
+                        <section className={`${styles.card} ${styles.hero}`}>
+                            <div className={styles.heroPortrait} style={{ background: STUDIO_BG }}>
+                                <img
+                                    src={agentImage(agent.id, 'bust')}
+                                    alt={agent.name}
+                                    width={160}
+                                    height={160}
+                                />
                             </div>
-                        </section>
-
-                        {/* 2. Namuna natijalar (Showcase) */}
-                        <section className={styles.card}>
-                            <div className={styles.sectionHeader}>
-                                <div>
-                                    <h2 className={styles.sectionTitle}>Namuna natijalar</h2>
-                                    <span className={styles.sectionSubtitle}>
-                                        Agent {agent.name} tomonidan real bizneslar uchun tayyorlangan
-                                    </span>
-                                </div>
-                                <span className={styles.creditTip}>
-                                    Kredit faqat tayyor natija uchun yechiladi
+                            <div className={styles.heroBody}>
+                                <span className={styles.heroKind}>
+                                    <span className={styles.heroDot} aria-hidden="true" />
+                                    {agent.category} · 24/7 ishlaydi
                                 </span>
-                            </div>
-
-                            <div className={styles.samplesGrid}>
-                                {(agent.samples || []).map((sample) => (
-                                    <div
-                                        key={sample.id}
-                                        className={styles.sampleCard}
-                                        onClick={() => {
-                                            setActiveSample(sample);
-                                            setActiveVariantTab('variant1');
-                                            setActiveModalTab(
-                                                sample.type === 'copy' || sample.fullContent
-                                                    ? 'text'
-                                                    : 'visual'
-                                            );
-                                        }}>
-                                        <div
-                                            className={`${styles.sampleCardContent} ${
-                                                sample.type === 'video'
-                                                    ? styles.aspectVideo
-                                                    : styles.aspectImage
-                                            }`}>
-                                            {renderSampleCardContent(sample)}
-                                        </div>
-                                        <div className={styles.sampleMetaBelow}>
-                                            <span className={styles.sampleCaption}>{sample.title}</span>
-                                            <span className={styles.sampleCategorySub}>{sample.category}</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-
-                        {/* 3. Can Do vs Cannot Do (Split Grid) */}
-                        <div className={styles.splitGrid}>
-                            <section
-                                className={`${styles.card} ${styles.canDoCard}`}
-                                onMouseEnter={() => setIsCanDoPaused(true)}
-                                onMouseLeave={() => setIsCanDoPaused(false)}>
-                                <div className={styles.splitHeadRow}>
-                                    <span className={styles.splitIconGreen} aria-hidden="true">
-                                        <RiCheckboxCircleLine />
-                                    </span>
-                                    <h3 className={styles.splitTitle}>Agent {agent.name} nima qila oladi</h3>
-                                </div>
-                                <ul className={styles.checkList}>
-                                    {canDoItems.map((item, idx) => (
-                                        <li key={idx} className={styles.checkItemInteractive}>
-                                            <a
-                                                href={`${AGENT_CHAT_URL}?agent=${agent.id}&prompt=${encodeURIComponent(item)}`}
-                                                onMouseEnter={() => setActiveCanDoIdx(idx)}
-                                                className={`${styles.checkItemLink} ${
-                                                    activeCanDoIdx === idx ? styles.checkItemLinkActive : ''
-                                                }`}>
-                                                <span className={styles.checkIcon}>
-                                                    <RiCheckLine />
-                                                </span>
-                                                <span className={styles.checkItemText}>{item}</span>
-                                                <span className={styles.checkTryPill}>
-                                                    Sinab ko‘rish
-                                                    <RiArrowRightUpLine aria-hidden="true" />
-                                                </span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-
-                            <section className={`${styles.card} ${styles.cannotDoCard}`}>
-                                <div className={styles.splitHeadRow}>
-                                    <span className={styles.splitIconRed} aria-hidden="true">
-                                        <RiForbidLine />
-                                    </span>
-                                    <h3 className={styles.splitTitle}>Nima qila olmaydi</h3>
-                                </div>
-                                <ul className={styles.crossList}>
-                                    {(agent.cannotDo || []).map((item, idx) => (
-                                        <li key={idx} className={styles.crossItem}>
-                                            <span className={styles.crossIcon}>
-                                                <RiCloseLine />
-                                            </span>
-                                            <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <div className={styles.customOrderBox}>
-                                    <span className={styles.guaranteeIcon} aria-hidden="true">
-                                        <RiShieldCheckLine />
-                                    </span>
-                                    <p className={styles.customOrderText}>
-                                        {agent.guaranteeNote ||
-                                            'Kreditlar faqat yakuniy natija ma’qul kelganda yechiladi. Qayta tahrirlash bepul.'}
-                                    </p>
-                                </div>
-                            </section>
-                        </div>
-
-                        {/* 4. Uslub va formatlar */}
-                        <section className={styles.card}>
-                            <div className={styles.sectionHeader}>
-                                <div className={styles.splitHeadRow}>
-                                    <span className={styles.splitIconBrand} aria-hidden="true">
-                                        <RiPaletteLine />
-                                    </span>
-                                    <div>
-                                        <h2 className={styles.sectionTitle}>Uslub va formatlar</h2>
-                                        <span className={styles.sectionSubtitle}>
-                                            Uslubni tanlang va Agent {agent.name} bilan darhol boshlang
-                                        </span>
-                                    </div>
-                                </div>
+                                <h1 className={styles.heroTitle}>{agent.title || agent.name}</h1>
+                                <p className={styles.heroAbout}>{agent.about}</p>
                                 <a
-                                    href={`${AGENT_CHAT_URL}?agent=${agent.id}&style=${encodeURIComponent(activeStyle)}`}
-                                    className={styles.styleStartBtn}>
-                                    <RiSparklingFill aria-hidden="true" />
-                                    «{activeStyle}» bilan boshlash
+                                    href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
+                                    className={styles.heroMobileCta}>
+                                    Bepul sinab ko‘rish
                                     <RiArrowRightLine aria-hidden="true" />
                                 </a>
                             </div>
-
-                            <div className={styles.stylePills}>
-                                {(agent.styles || ['Dinamik', 'Boshqacha', 'Barchasi']).map((style) => (
-                                    <button
-                                        key={style}
-                                        type="button"
-                                        onClick={() => setActiveStyle(style)}
-                                        className={`${styles.stylePill} ${
-                                            activeStyle === style ? styles.stylePillActive : ''
-                                        }`}>
-                                        {activeStyle === style && (
-                                            <RiCheckLine className={styles.stylePillCheck} aria-hidden="true" />
-                                        )}
-                                        {style}
-                                    </button>
-                                ))}
-                            </div>
-
-                            <div className={styles.specsGrid}>
-                                <div className={styles.specBox}>
-                                    <div className={styles.specHeadRow}>
-                                        <span className={`${styles.specIconBadge} ${styles.specIconBlue}`} aria-hidden="true">
-                                            <RiUploadCloud2Line />
-                                        </span>
-                                        <span className={styles.specHeading}>Siz yuborasiz</span>
-                                    </div>
-                                    <p className={styles.specDesc}>
-                                        {agent.specs?.input ||
-                                            'Vazifa tavsifi, xom materiallar va ko‘rsatmalar'}
-                                    </p>
+                            <dl className={styles.heroFacts}>
+                                <div>
+                                    <dt>Siz yuborasiz</dt>
+                                    <dd>{agent.specs?.input || 'Vazifa tavsifi va kerakli materiallar'}</dd>
                                 </div>
-                                <div className={styles.specBox}>
-                                    <div className={styles.specHeadRow}>
-                                        <span className={`${styles.specIconBadge} ${styles.specIconGreen}`} aria-hidden="true">
-                                            <RiDownloadCloud2Line />
-                                        </span>
-                                        <span className={styles.specHeading}>Siz olasiz</span>
-                                    </div>
-                                    <p className={styles.specDesc}>
-                                        {agent.specs?.output ||
-                                            'To‘liq tayyor formatdagi natija va tahrirlash imkoniyati'}
-                                    </p>
+                                <div>
+                                    <dt>Siz olasiz</dt>
+                                    <dd>{agent.specs?.output || 'Tayyor natija va tahrirlash imkoniyati'}</dd>
                                 </div>
-                                <div className={styles.specBox}>
-                                    <div className={styles.specHeadRow}>
-                                        <span className={`${styles.specIconBadge} ${styles.specIconPurple}`} aria-hidden="true">
-                                            <RiTranslate2 />
-                                        </span>
-                                        <span className={styles.specHeading}>Tillar</span>
-                                    </div>
-                                    <p className={styles.specDesc}>
-                                        {agent.specs?.languages ||
-                                            'O‘zbek, rus, ingliz — subtitr va matnlar uchun'}
-                                    </p>
+                                <div>
+                                    <dt>Tillar</dt>
+                                    <dd>{agent.specs?.languages || 'O‘zbek, rus, ingliz'}</dd>
                                 </div>
-                            </div>
+                            </dl>
                         </section>
 
-                        {/* 5. Ish jarayoni */}
-                        <section
-                            className={styles.card}
-                            onMouseEnter={() => setIsWorkflowPaused(true)}
-                            onMouseLeave={() => setIsWorkflowPaused(false)}>
-                            <div className={styles.sectionHeader}>
-                                <div className={styles.splitHeadRow}>
-                                    <span className={styles.splitIconBrand} aria-hidden="true">
-                                        <RiMagicLine />
-                                    </span>
+                        {/* 2. Samples: the proof, before any claim */}
+                        {(agent.samples || []).length > 0 && (
+                            <section className={styles.card}>
+                                <div className={styles.sectionHeader}>
                                     <div>
-                                        <h2 className={styles.sectionTitle}>Ish jarayoni</h2>
+                                        <h2 className={styles.sectionTitle}>Namuna natijalar</h2>
                                         <span className={styles.sectionSubtitle}>
-                                            Agent {agent.name} qanday ishlashini jonli ko‘ring
+                                            Real bizneslar uchun tayyorlangan. Bosib, to‘liq ko‘ring
                                         </span>
                                     </div>
                                 </div>
-                                <span className={styles.stepProgressText}>
-                                    <span className={styles.livePulseDot} aria-hidden="true" />
-                                    {activeStep + 1} / {processSteps.length || 4}-bosqich
-                                </span>
-                            </div>
 
-                            <div className={styles.workflowProgressTrack} aria-hidden="true">
-                                <div
-                                    className={styles.workflowProgressFill}
-                                    style={{
-                                        width: `${
-                                            ((activeStep + 1) / Math.max(processSteps.length, 1)) * 100
-                                        }%`,
-                                    }}
-                                />
-                            </div>
-
-                            {/* Live Animated Simulation Stage */}
-                            {processSteps[activeStep] && (
-                                <div key={activeStep} className={styles.workflowMotionStage}>
-                                    <div className={styles.motionStageLeft}>
-                                        <span className={styles.motionStageBadge}>
-                                            {processSteps[activeStep].tag}
-                                        </span>
-                                        <div className={styles.motionStageCopy}>
-                                            <strong className={styles.motionStageTitle}>
-                                                {processSteps[activeStep].title}
-                                            </strong>
-                                            <span className={styles.motionStageDesc}>
-                                                {processSteps[activeStep].desc}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div
-                                        className={`${styles.motionAiBadge} ${
-                                            activeStep === processSteps.length - 1
-                                                ? styles.motionAiBadgeDone
-                                                : ''
-                                        }`}
-                                        aria-hidden="true">
-                                        {activeStep === processSteps.length - 1 ? (
-                                            <RiCheckLine />
-                                        ) : (
-                                            <RiSparklingFill />
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className={styles.workflowGrid}>
-                                {processSteps.map((step, idx) => {
-                                    const StepIcon =
-                                        idx === 0
-                                            ? RiUploadCloud2Line
-                                            : idx === 1
-                                            ? RiPaletteLine
-                                            : idx === 2
-                                            ? RiMagicLine
-                                            : RiDownloadCloud2Line;
-                                    const isActive = activeStep === idx;
-                                    const isCompleted = idx < activeStep;
-
-                                    return (
-                                        <button
-                                            key={step.step}
-                                            type="button"
-                                            onClick={() => setActiveStep(idx)}
-                                            onMouseEnter={() => setActiveStep(idx)}
-                                            className={`${styles.workflowStep} ${
-                                                isActive ? styles.workflowStepActive : ''
-                                            } ${isCompleted ? styles.workflowStepDone : ''}`}>
-                                            <div className={styles.workflowStepTop}>
-                                                <span className={styles.stepIconBox} aria-hidden="true">
-                                                    <StepIcon />
-                                                </span>
-                                                <span className={styles.stepBadge}>{step.tag}</span>
+                                <div className={`${styles.samplesGrid} ${styles.samplesCalm}`}>
+                                    {agent.samples.map((sample) => (
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            key={sample.id}
+                                            aria-label={sample.title}
+                                            className={styles.sampleCard}
+                                            onClick={() => openSample(sample)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    openSample(sample);
+                                                }
+                                            }}>
+                                            <div
+                                                className={`${styles.sampleCardContent} ${
+                                                    sample.type === 'video'
+                                                        ? styles.aspectVideo
+                                                        : styles.aspectImage
+                                                }`}>
+                                                {renderSampleCardContent(sample)}
                                             </div>
-                                            <h4 className={styles.stepTitle}>{step.title}</h4>
-                                            <p className={styles.stepDesc}>{step.desc}</p>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </section>
+                                            <div className={styles.sampleMetaBelow}>
+                                                <span className={styles.sampleCaption}>{sample.title}</span>
+                                                <span className={styles.sampleCategorySub}>{sample.category}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
 
-                        {/* 6. Sharhlar */}
+                        {/* 3. What it does, and the honest limits under it */}
                         <section className={styles.card}>
                             <div className={styles.sectionHeader}>
-                                <h2 className={styles.sectionTitle}>Mijozlar fikri va tajribasi</h2>
-                                <span className={styles.ratingSummary}>
-                                    <strong>0.0</strong> · 0 sharh
-                                </span>
+                                <h2 className={styles.sectionTitle}>Nima qiladi</h2>
                             </div>
-
-                            <div className={styles.emptyReviews}>
-                                <p className={styles.emptyReviewsTitle}>Hozircha izohlar yo‘q</p>
-                                <p className={styles.emptyReviewsSub}>0 tadan 0 ta ko‘rsatilgan</p>
-                            </div>
-                        </section>
-
-                        {/* 7. SoffX Hamkor Agentlar Jamoasi */}
-                        <section className={styles.relatedSection}>
-                            <div className={styles.relatedHead}>
-                                <div>
-                                    <h2 className={styles.sectionTitle}>
-                                        SoffX Agentlar Jamoasi
-                                    </h2>
-                                    <p className={styles.relatedSubtitle}>
-                                        Bitta obunadagi kreditlar bilan butun jamoa xizmatidan foydalanasiz
-                                    </p>
-                                </div>
-                                <a href={AGENT_APP_URL} className={styles.viewAllLink}>
-                                    Barcha 6 ta agent →
-                                </a>
-                            </div>
-
-                            <div className={styles.relatedGrid}>
-                                {(agent.relatedTeam || []).map((item) => (
-                                    <Link key={item.id} href={agentPath(item.id)}>
-                                        <a className={styles.relatedCard}>
-                                            <div className={styles.relatedCardTop}>
-                                                <img
-                                                    src={agentImage(item.id, 'bust')}
-                                                    alt={item.name}
-                                                    width={40}
-                                                    height={40}
-                                                    className={styles.relatedAvatar}
-                                                />
-                                                <div>
-                                                    <span className={styles.relatedCategory}>
-                                                        {item.category}
-                                                    </span>
-                                                    <h4 className={styles.relatedTitle}>
-                                                        {item.name}
-                                                    </h4>
-                                                </div>
-                                            </div>
-                                            <p className={styles.relatedDesc}>{item.desc}</p>
-                                            <div className={styles.relatedFoot}>
-                                                <span className={styles.relatedCost}>
-                                                    <RiCoinsLine aria-hidden="true" />
-                                                    {item.cost}
-                                                </span>
-                                                <span className={styles.relatedRating}>
-                                                    ★ {item.rating}
-                                                </span>
-                                            </div>
+                            <ul className={styles.doList}>
+                                {canDoItems.map((item) => (
+                                    <li key={item}>
+                                        <a
+                                            href={`${AGENT_CHAT_URL}?agent=${agent.id}&prompt=${encodeURIComponent(item)}`}
+                                            className={styles.doItem}>
+                                            <span className={styles.doCheck} aria-hidden="true">
+                                                <RiCheckLine />
+                                            </span>
+                                            <span className={styles.doText}>{item}</span>
+                                            <span className={styles.doTry}>
+                                                Sinash
+                                                <RiArrowRightUpLine aria-hidden="true" />
+                                            </span>
                                         </a>
-                                    </Link>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
+                            {(agent.cannotDo || []).length > 0 && (
+                                <p className={styles.dontLine}>
+                                    <span className={styles.dontLabel}>Qilmaydi:</span>{' '}
+                                    {agent.cannotDo.join(' · ')}
+                                </p>
+                            )}
                         </section>
+
+                        {/* 4. How it works: a real sequence, so the steps are numbered */}
+                        {processSteps.length > 0 && (
+                            <section className={styles.card}>
+                                <div className={styles.sectionHeader}>
+                                    <h2 className={styles.sectionTitle}>Qanday ishlaydi</h2>
+                                </div>
+                                <ol className={styles.steps}>
+                                    {processSteps.map((step, idx) => (
+                                        <li key={step.step || idx} className={styles.stepItem}>
+                                            <span className={styles.stepNum} aria-hidden="true">
+                                                {idx + 1}
+                                            </span>
+                                            <div>
+                                                <h3 className={styles.stepName}>{step.title}</h3>
+                                                <p className={styles.stepText}>{step.desc}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        )}
+
+                        {/* 5. The rest of the team, on the same credits */}
+                        {(agent.relatedTeam || []).length > 0 && (
+                            <section className={styles.relatedSection}>
+                                <div className={styles.relatedHead}>
+                                    <div>
+                                        <h2 className={styles.sectionTitle}>Jamoadagi boshqa agentlar</h2>
+                                        <p className={styles.relatedSubtitle}>
+                                            Hammasi bitta kredit balansidan ishlaydi
+                                        </p>
+                                    </div>
+                                    <a href={AGENT_APP_URL} className={styles.viewAllLink}>
+                                        Barcha agentlar →
+                                    </a>
+                                </div>
+
+                                <div className={styles.relatedGrid}>
+                                    {agent.relatedTeam.map((item) => (
+                                        <Link key={item.id} href={agentPath(item.id)}>
+                                            <a className={styles.relatedCard}>
+                                                <div className={styles.relatedCardTop}>
+                                                    <img
+                                                        src={agentImage(item.id, 'bust')}
+                                                        alt=""
+                                                        width={40}
+                                                        height={40}
+                                                        className={styles.relatedAvatar}
+                                                        style={{ background: STUDIO_BG }}
+                                                    />
+                                                    <div>
+                                                        <h3 className={styles.relatedTitle}>{item.name}</h3>
+                                                        <span className={styles.relatedCategory}>{item.category}</span>
+                                                    </div>
+                                                </div>
+                                                <p className={styles.relatedDesc}>{item.desc}</p>
+                                            </a>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
                     </main>
 
                     {/* Right Sticky Sidebar: the agent's tariffs, set in the admin, in so'm */}
@@ -854,144 +589,122 @@ const AgentDetail = ({ agent }) => {
                                 </div>
                             )}
                             {hasPlans && (
-                            <div className={`${styles.card} ${styles.pricingCard}`}>
-                                <div className={styles.pricingHead}>
-                                    <div>
-                                        <h3 className={styles.pricingTitle}>Tarifni tanlang</h3>
-                                        <span className={styles.pricingSub}>
-                                            {agent.name} uchun {isYearly ? 'yillik' : 'oylik'} tarif
-                                        </span>
-                                    </div>
-                                    <div className={styles.periodToggle}>
-                                        <button
-                                            type="button"
-                                            onClick={() => setBillingPeriod(PERIOD_MONTH)}
-                                            className={`${styles.toggleBtn} ${
-                                                !isYearly ? styles.toggleBtnActive : ''
-                                            }`}>
-                                            Oylik
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setBillingPeriod(PERIOD_YEAR)}
-                                            className={`${styles.toggleBtn} ${
-                                                isYearly ? styles.toggleBtnActive : ''
-                                            }`}>
-                                            Yillik{' '}
-                                            {yearlyDiscount > 0 && (
-                                                <span className={styles.discountBadge}>-{yearlyDiscount}%</span>
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className={styles.plansList}>
-                                    {plans.map((p) => {
-                                        const isSelected = currentPlan?.id === p.id;
-                                        return (
-                                            <div
-                                                key={p.id}
+                                <div className={`${styles.card} ${styles.pricingCard}`}>
+                                    <div className={styles.pricingHead}>
+                                        <h2 className={styles.pricingTitle}>Tarif</h2>
+                                        <div className={styles.periodToggle} role="radiogroup" aria-label="To‘lov davri">
+                                            <button
+                                                type="button"
                                                 role="radio"
-                                                aria-checked={isSelected}
-                                                tabIndex={0}
-                                                onClick={() => setSelectedPlanId(p.id)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter' || e.key === ' ') {
-                                                        e.preventDefault();
-                                                        setSelectedPlanId(p.id);
-                                                    }
-                                                }}
-                                                className={`${styles.planOption} ${
-                                                    isSelected ? styles.planOptionSelected : ''
-                                                }`}>
-                                                <div className={styles.planOptionHead}>
-                                                    <div className={styles.planNameWrap}>
-                                                        <span className={styles.planName}>{p.name}</span>
-                                                        <span className={styles.creditsPill}>
-                                                            <RiCoinsLine aria-hidden="true" />
-                                                            {formatSom(p.credits)} kredit
+                                                aria-checked={!isYearly}
+                                                onClick={() => setBillingPeriod(PERIOD_MONTH)}
+                                                className={`${styles.toggleBtn} ${!isYearly ? styles.toggleBtnActive : ''}`}>
+                                                Oylik
+                                            </button>
+                                            <button
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={isYearly}
+                                                onClick={() => setBillingPeriod(PERIOD_YEAR)}
+                                                className={`${styles.toggleBtn} ${isYearly ? styles.toggleBtnActive : ''}`}>
+                                                Yillik
+                                                {yearlyDiscount > 0 && (
+                                                    <span className={styles.discountBadge}>-{yearlyDiscount}%</span>
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.planRows} role="radiogroup" aria-label="Tariflar">
+                                        {plans.map((p) => {
+                                            const isSelected = currentPlan?.id === p.id;
+                                            return (
+                                                <div key={p.id} className={`${styles.planRow} ${isSelected ? styles.planRowOn : ''}`}>
+                                                    <button
+                                                        type="button"
+                                                        role="radio"
+                                                        aria-checked={isSelected}
+                                                        onClick={() => setSelectedPlanId(p.id)}
+                                                        className={styles.planRowHead}>
+                                                        <span className={styles.planRadio} aria-hidden="true" />
+                                                        <span className={styles.planRowName}>
+                                                            <span className={styles.planName}>
+                                                                {p.name}
+                                                                {p.is_popular && (
+                                                                    <span className={styles.popularTag}>Ommabop</span>
+                                                                )}
+                                                            </span>
+                                                            <span className={styles.planCredits}>
+                                                                {formatSom(p.credits)} kredit / oy
+                                                            </span>
                                                         </span>
-                                                    </div>
-                                                    {p.is_popular && (
-                                                        <span className={styles.popularBadge}>Ommabop</span>
+                                                        <span className={styles.planRowPrice}>
+                                                            <strong>
+                                                                {p.static
+                                                                    ? `$${planMonthlyPrice(p, billingPeriod)}`
+                                                                    : formatSom(planMonthlyPrice(p, billingPeriod))}
+                                                            </strong>
+                                                            <span>{p.static ? '/ oy' : 'so‘m / oy'}</span>
+                                                        </span>
+                                                    </button>
+
+                                                    {/* What a month of the credits roughly buys: only for the plan picked */}
+                                                    {isSelected && (p.items?.length > 0 || p.description || isYearly) && (
+                                                        <div className={styles.planRowMore}>
+                                                            {isYearly && (
+                                                                <p className={styles.planYearlyLine}>
+                                                                    Yiliga {money(p, p.yearly_price)}, bir martalik to‘lov
+                                                                </p>
+                                                            )}
+                                                            {p.items?.length > 0 ? (
+                                                                <>
+                                                                    <span className={styles.planItemsLead}>Oyiga taxminan</span>
+                                                                    <ul className={styles.planItems}>
+                                                                        {p.items.map((item) => (
+                                                                            <li key={item}>{item}</li>
+                                                                        ))}
+                                                                    </ul>
+                                                                </>
+                                                            ) : (
+                                                                p.description && <p className={styles.planItemsLead}>{p.description}</p>
+                                                            )}
+                                                        </div>
                                                     )}
                                                 </div>
+                                            );
+                                        })}
+                                    </div>
 
-                                                <div className={styles.planPriceRow}>
-                                                    <span className={styles.planPrice}>
-                                                        {p.static
-                                                            ? `$${planMonthlyPrice(p, billingPeriod)}`
-                                                            : formatSom(planMonthlyPrice(p, billingPeriod))}
-                                                    </span>
-                                                    {!p.static && <span className={styles.planCurrency}>so‘m</span>}
-                                                    <span className={styles.planUnit}>/ oy</span>
-                                                </div>
-                                                {isYearly && (
-                                                    <span className={styles.planYearly}>
-                                                        Yiliga {money(p, p.yearly_price)}
-                                                    </span>
-                                                )}
+                                    <div className={styles.planActions}>
+                                        <button type="button" onClick={handleBuy} className={styles.ctaPrimary}>
+                                            {currentPlan.name} tarifini olish
+                                            <RiArrowRightLine aria-hidden="true" />
+                                        </button>
+                                        <a
+                                            href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
+                                            className={styles.ctaSecondary}>
+                                            1 500 bepul kredit bilan sinab ko‘rish
+                                        </a>
+                                        {/* The demo opens once a bank card is bound (nothing is charged) */}
+                                        <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
+                                    </div>
 
-                                                {/* What a month of the credits roughly buys */}
-                                                {p.items?.length > 0 ? (
-                                                    <div className={styles.planFeatures}>
-                                                        <span className={styles.planItemsLead}>Oyiga taxminan:</span>
-                                                        <ul className={styles.planItems}>
-                                                            {p.items.map((item) => (
-                                                                <li key={item}>{item}</li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                ) : (
-                                                    p.description && <p className={styles.planFeatures}>{p.description}</p>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
+                                    {/* Everything the old guarantees, notes and the balance box said, in two lines */}
+                                    <p className={styles.pricingFine}>
+                                        Kredit faqat tayyor natija uchun yechiladi va barcha agentlar uchun bitta balansga
+                                        tushadi. {isYearly ? 'Yiliga bir marta to‘lanadi.' : 'Kartadan avtomatik yechilmaydi.'}
+                                    </p>
+                                    <p className={styles.pricingPay}>
+                                        <RiShieldCheckLine aria-hidden="true" />
+                                        Uzcard · Humo · Click · Payme
+                                    </p>
                                 </div>
-
-                                <p className={styles.planNote}>
-                                    Ro‘yxat — taxminiy misol. Kreditlar istalgan ishga sarflanadi va faqat
-                                    tayyor natija uchun yechiladi.
-                                </p>
-
-                                {/* CTA Actions */}
-                                <div className={styles.planActions}>
-                                    <button type="button" onClick={handleBuy} className={styles.ctaPrimary}>
-                                        {currentPlan.name} tarifiga ulanish (
-                                        {isYearly
-                                            ? `yiliga ${money(currentPlan, currentPlan.yearly_price)}`
-                                            : `${money(currentPlan, currentPrice)}/oy`}
-                                        )
-                                        <RiArrowRightLine aria-hidden="true" />
-                                    </button>
-
-                                    <a
-                                        href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
-                                        className={styles.ctaSecondary}>
-                                        1 500 bepul kredit bilan sinab ko‘rish
-                                    </a>
-                                    {/* The demo opens once a bank card is bound (nothing is charged) */}
-                                    <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
-                                </div>
-
-                                {/* Guarantees */}
-                                <ul className={styles.guaranteeList}>
-                                    <li>Kredit faqat tasdiqlangan natija uchun yechiladi</li>
-                                    <li>
-                                        {isYearly
-                                            ? 'Kreditlar har oy tushadi, yil uchun bir martalik to‘lov'
-                                            : 'Bir martalik to‘lov: kartadan avtomatik yechilmaydi'}
-                                    </li>
-                                    <li>Xavfsiz to‘lov: Uzcard · Humo · Click · Payme</li>
-                                </ul>
-                            </div>
                             )}
 
                             {/* No tariffs on sale for this agent: the card is hidden, the free trial stays */}
                             {!plansLoading && !hasPlans && (
                                 <div className={`${styles.card} ${styles.pricingCard}`}>
-                                    <h3 className={styles.pricingTitle}>{agent.name} bilan ishlash</h3>
+                                    <h2 className={styles.pricingTitle}>{agent.name} bilan ishlash</h2>
                                     <div className={styles.planActions}>
                                         <a
                                             href={`${AGENT_CHAT_URL}?agent=${agent.id}&trial=true`}
@@ -999,22 +712,10 @@ const AgentDetail = ({ agent }) => {
                                             1 500 bepul kredit bilan sinab ko‘rish
                                             <RiArrowRightLine aria-hidden="true" />
                                         </a>
-                                        <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
                                     </div>
+                                    <p className={styles.pricingFine}>Demo uchun karta ulanadi, pul yechilmaydi.</p>
                                 </div>
                             )}
-
-                            {/* SoffX Unified Balance Box */}
-                            <div className={`${styles.card} ${styles.soffBox}`}>
-                                <div className={styles.soffBoxHead}>
-                                    <RiCoinsLine className={styles.soffBoxIcon} />
-                                    <h4 className={styles.soffBoxTitle}>Yagona kredit balansi</h4>
-                                </div>
-                                <p className={styles.soffBoxText}>
-                                    Tarif kreditlari Soffx’dagi yagona balansingizga tushadi. Bir nechta
-                                    agent olsangiz ham, hammasi shu bitta balansdan ishlaydi.
-                                </p>
-                            </div>
                         </div>
                     </aside>
                 </div>
