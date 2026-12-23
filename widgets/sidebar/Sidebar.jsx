@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Avatar, Button, Layout, Menu } from 'antd';
-import { RiRobot2Line, RiShoppingBasketFill } from 'react-icons/ri';
+import { RiGraduationCapLine, RiRobot2Line, RiShoppingBasketFill } from 'react-icons/ri';
+import { useQuery } from '@tanstack/react-query';
+import { STUDENT_PAGE_PATH, TOKENS_QUERY_KEY, fetchTokens } from '~/features/student-agent';
 import { FaTruck } from 'react-icons/fa';
 import { PiSignOutBold } from 'react-icons/pi';
 import { FaRegUserCircle } from 'react-icons/fa';
@@ -41,6 +43,15 @@ function Sidebar({ collapsed, onChangeCollapse }) {
     const [lastPathSegment, setLasPathSegment] = useState();
     const profileImg = user?.image;
     const isAuthorized = Boolean(user && Object.keys(user).length);
+    // The student agent's link shows only to those its API opens to (200 from tokens/)
+    const studentAgent = useQuery({
+        queryKey: TOKENS_QUERY_KEY,
+        queryFn: fetchTokens,
+        enabled: isAuthorized,
+        retry: false,
+        staleTime: 5 * 60 * 1000,
+    });
+    const showStudentAgent = isAuthorized && studentAgent.isSuccess;
     const fullName =
         `${user?.first_name || ''} ${user?.last_name || ''}`.trim() ||
         'Foydalanuvchi';
@@ -80,6 +91,19 @@ function Sidebar({ collapsed, onChangeCollapse }) {
                     </Link>
                 ),
             },
+            ...(showStudentAgent
+                ? [
+                      {
+                          key: 'student',
+                          icon: <RiGraduationCapLine size={20} />,
+                          label: (
+                              <Link href={STUDENT_PAGE_PATH}>
+                                  <a>Talaba yordamchisi</a>
+                              </Link>
+                          ),
+                      },
+                  ]
+                : []),
             {
                 key: 'my-orders',
                 icon: <FaTruck size={20} />,
@@ -187,7 +211,7 @@ function Sidebar({ collapsed, onChangeCollapse }) {
                 danger: true,
             },
         ],
-        [isAuthorized]
+        [isAuthorized, showStudentAgent]
     );
 
     const onClickMenuItem = (menuItem) => {
@@ -218,6 +242,9 @@ function Sidebar({ collapsed, onChangeCollapse }) {
                 break;
             case 'notification':
                 router.push('/account/notification');
+                break;
+            case 'student':
+                router.push(STUDENT_PAGE_PATH);
                 break;
         }
     };

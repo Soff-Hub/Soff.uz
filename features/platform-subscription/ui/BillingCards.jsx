@@ -28,7 +28,9 @@ const formatTimer = (seconds) =>
     `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 // Two steps, like the checkout: card number + expiry → SMS code from the card's bank.
-export const AddCardModal = ({ open, onClose, onAdded, title = "Karta qo'shish", description }) => {
+// `useForSubscription`: sent with the code when given. Pass `false` where a card is added only to pay for
+// something else (the student agent's tokens): otherwise an active subscription starts renewing from it.
+export const AddCardModal = ({ open, onClose, onAdded, title = "Karta qo'shish", description, useForSubscription }) => {
     const [step, setStep] = useState('card');
     const [cardNumber, setCardNumber] = useState('');
     const [expiry, setExpiry] = useState('');
@@ -88,9 +90,13 @@ export const AddCardModal = ({ open, onClose, onAdded, title = "Karta qo'shish",
         setError(null);
         try {
             // cards/ answers {request_id, phone_number, msg}; verify/ needs that request_id.
-            await verifyCard({ request_id: pending?.request_id, code });
+            const card = await verifyCard({
+                request_id: pending?.request_id,
+                code,
+                ...(useForSubscription !== undefined ? { use_for_subscription: useForSubscription } : {}),
+            });
             message.success("Karta qo'shildi");
-            onAdded();
+            onAdded(card);
             onClose();
         } catch (err) {
             setError(getErrorMessage(err));
