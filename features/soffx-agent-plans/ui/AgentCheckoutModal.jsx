@@ -7,8 +7,8 @@ import { MdAdd, MdCheckCircle } from 'react-icons/md';
 import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
 import { fetchCards, getErrorMessage } from '~/features/platform-subscription/api';
 import { AddCardModal, CARDS_QUERY_KEY, getCardId, getLast4 } from '~/features/platform-subscription/ui/BillingCards';
-import { buyAgentPlan } from '../api';
-import { PAYMENT_QUERY_PARAM, PERIOD_YEAR, agentPlansQueryKey, planAmount } from '../model';
+import { buyAgentPlan, notifySoffxOfPurchase } from '../api';
+import { AGENT_PRICES_QUERY_KEY, PAYMENT_QUERY_PARAM, PERIOD_YEAR, agentPlansQueryKey, planAmount } from '../model';
 import AgentPaidView from './AgentPaidView';
 import styles from './AgentCheckoutModal.module.scss';
 
@@ -29,6 +29,8 @@ const buildReturnUrl = () => {
     return url.toString();
 };
 
+// `plan` is a tariff (`plans/`), or with `byAgent` the agent's one price (`agents/`): then the body names
+// the agent instead of a tariff, there is no yearly option, and no credits come (Support spends none).
 const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) => {
     const queryClient = useQueryClient();
     const [provider, setProvider] = useState('card');
@@ -67,8 +69,10 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
 
     if (!plan) return null;
 
-    const isYear = period === PERIOD_YEAR;
-    const amount = planAmount(plan, period);
+    const byAgent = Boolean(plan.byAgent);
+    const isYear = !byAgent && period === PERIOD_YEAR;
+    const amount = byAgent ? plan.price : planAmount(plan, period);
+    const days = plan.duration_days || 30;
 
     const handlePay = async () => {
         if (loading) return;
@@ -79,12 +83,14 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
         setLoading(true);
         setError(null);
         try {
-            const body = { plan: plan.id, period, provider };
+            const body = byAgent ? { agent: agentKey, provider } : { plan: plan.id, period, provider };
             if (provider === 'card') body.card = cardId;
             else body.return_url = buildReturnUrl();
             const data = await buyAgentPlan(body);
             if (provider === 'card') {
                 setPurchase(data);
+                // Soffx resumes what the term had stopped on the user's next request to it
+                notifySoffxOfPurchase();
                 return;
             }
             if (!data?.url) {
@@ -101,6 +107,10 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
             if (Array.isArray(planErrors) && planErrors.length) {
                 // Taken off sale or not found: reload the tariffs so the card shows what's on sale.
                 queryClient.invalidateQueries({ queryKey: agentPlansQueryKey(agentKey) });
+            }
+            if (byAgent && Array.isArray(err?.response?.data?.agent)) {
+                // The price changed or the agent was taken off sale
+                queryClient.invalidateQueries({ queryKey: AGENT_PRICES_QUERY_KEY });
             }
             setError(getErrorMessage(err));
         } finally {
@@ -148,15 +158,15 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
         <>
             <div className={styles.summary}>
                 <div className={styles.summaryRow}>
-                    <span>
-                        {agent.name} · {plan.name}
-                    </span>
-                    <span>{isYear ? '12 oy' : '1 oy'}</span>
+                    <span>{byAgent ? agent.name : `${agent.name} · ${plan.name}`}</span>
+                    <span>{byAgent ? `${days} kun` : isYear ? '12 oy' : '1 oy'}</span>
                 </div>
-                <div className={styles.summaryRow}>
-                    <span>Kreditlar</span>
-                    <span>{addPeriodToThousands(plan.credits)} kredit / oy</span>
-                </div>
+                {!byAgent && (
+                    <div className={styles.summaryRow}>
+                        <span>Kreditlar</span>
+                        <span>{addPeriodToThousands(plan.credits)} kredit / oy</span>
+                    </div>
+                )}
                 {isYear && plan.yearly_discount > 0 && (
                     <div className={styles.summaryRow}>
                         <span>Yillik chegirma</span>
@@ -168,7 +178,9 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
                     <strong>{som(amount)}</strong>
                 </div>
                 <p className={styles.summaryNote}>
-                    {isYear
+                    {byAgent
+                        ? `Agent ${days} kunga ochiladi. Avtojavoblar kredit sarflamaydi.`
+                        : isYear
                         ? "Agent 365 kunga ochiladi. Birinchi oy kreditlari to'lovdan so'ng darhol, keyingilari har 30 kunda tushadi."
                         : "Agent 30 kunga ochiladi, kreditlar to'lovdan so'ng darhol tushadi."}
                 </p>
@@ -216,9 +228,15 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
                 destroyOnClose
                 maskClosable={!loading}
                 onCancel={loading ? undefined : onClose}
-                title={purchase ? null : 'Tarifni rasmiylashtirish'}>
+                title={purchase ? null : byAgent ? "To'lovni rasmiylashtirish" : 'Tarifni rasmiylashtirish'}>
                 {purchase ? (
-                    <AgentPaidView agent={agent} purchase={purchase} planName={plan.name} onClose={onClose} />
+                    <AgentPaidView
+                        agent={agent}
+                        agentKey={agentKey}
+                        purchase={purchase}
+                        planName={byAgent ? null : plan.name}
+                        onClose={onClose}
+                    />
                 ) : (
                     renderForm()
                 )}

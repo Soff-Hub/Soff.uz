@@ -134,6 +134,14 @@ const nextSettings = {
                 destination: 'https://soff.uz/:path*',
                 permanent: true,
             },
+            // The Support agent's page lives in the SoffX agent app (soff.uz/agent/support). The backend
+            // was given /soffx/support for Instagram's return and notification links; the query
+            // (?instagram=…, ?notification=…) carries over.
+            {
+                source: '/soffx/support',
+                destination: '/agent/support',
+                permanent: false,
+            },
             // Soffia AI has moved to SoffX AI at /labs. Keep old /soffia links working.
             {
                 source: '/soffia',

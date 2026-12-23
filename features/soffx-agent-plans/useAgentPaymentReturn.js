@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useQueryClient } from '@tanstack/react-query';
-import { fetchMyAgents } from './api';
+import { fetchMyAgents, notifySoffxOfPurchase } from './api';
 import { AGENT_PURCHASES_QUERY_KEY, PAYMENT_QUERY_PARAM } from './model';
 
 const POLL_INTERVAL = 3000;
@@ -51,7 +51,11 @@ export const useAgentPaymentReturn = ({ agentKey, enabled }) => {
             if (cancelled) return;
             setState({ status, purchase });
             // The purchase history shows the new one now that the payment has come
-            if (status === 'paid') queryClient.invalidateQueries({ queryKey: AGENT_PURCHASES_QUERY_KEY });
+            if (status === 'paid') {
+                queryClient.invalidateQueries({ queryKey: AGENT_PURCHASES_QUERY_KEY });
+                // Soffx resumes what the term had stopped on the user's next request to it
+                notifySoffxOfPurchase();
+            }
             clearMark();
         };
 

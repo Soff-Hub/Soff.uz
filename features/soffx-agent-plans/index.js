@@ -7,6 +7,10 @@ export {
     PERIOD_MONTH,
     PERIOD_YEAR,
     useAgentPlans,
+    useAgentPrice,
+    agentAppUrl,
+    SUPPORT_AGENT_KEY,
+    SUPPORT_APP_URL,
     planAmount,
     planMonthlyPrice,
 } from './model';

@@ -4,10 +4,10 @@ import dayjs from 'dayjs';
 import { Button, Empty, Pagination, Skeleton } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { RiArrowRightUpLine, RiGift2Line, RiRefreshLine } from 'react-icons/ri';
-import { AGENT_CHAT_URL, STUDIO_BG, agentImage, agentPath } from '~/entities/ai-agent/model';
+import { STUDIO_BG, agentImage, agentPath } from '~/entities/ai-agent/model';
 import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
 import { fetchAgentPurchases } from '../api';
-import { AGENT_PAGE_BY_KEY, AGENT_PURCHASES_QUERY_KEY } from '../model';
+import { AGENT_PAGE_BY_KEY, AGENT_PURCHASES_QUERY_KEY, AGENTS_WITHOUT_IMAGE, agentAppUrl } from '../model';
 import styles from './AgentPurchases.module.scss';
 
 const PAGE_SIZE = 10;
@@ -46,7 +46,11 @@ const PurchaseRow = ({ purchase: p }) => {
     return (
         <li className={styles.row}>
             <span className={styles.avatar} style={{ background: STUDIO_BG }}>
-                {page ? <img src={agentImage(page)} alt="" loading="lazy" /> : <span>{title.slice(0, 1)}</span>}
+                {page && !AGENTS_WITHOUT_IMAGE.has(p.agent) ? (
+                    <img src={agentImage(page)} alt="" loading="lazy" />
+                ) : (
+                    <span>{title.slice(0, 1)}</span>
+                )}
             </span>
 
             <div className={styles.main}>
@@ -71,7 +75,7 @@ const PurchaseRow = ({ purchase: p }) => {
                 )}
                 {page &&
                     (open ? (
-                        <a className={styles.action} href={`${AGENT_CHAT_URL}?agent=${page}`}>
+                        <a className={styles.action} href={agentAppUrl(p.agent)}>
                             Ochish <RiArrowRightUpLine aria-hidden />
                         </a>
                     ) : (

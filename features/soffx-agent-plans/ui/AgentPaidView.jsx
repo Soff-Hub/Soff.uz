@@ -2,11 +2,13 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { MdCheckCircle } from 'react-icons/md';
 import { addPeriodToThousands } from '~/features/account/ui/price-formatter';
-import { AGENT_CHAT_URL } from '~/entities/ai-agent/model';
+import { agentAppUrl, SOFFX_AGENT_KEYS } from '../model';
 import styles from './AgentCheckoutModal.module.scss';
 
 // After a paid purchase: the agent is open and the first month's credits are on the Soffx balance.
-const AgentPaidView = ({ agent, purchase, planName, onClose }) => {
+// `planName` is null for an agent sold by its one price (Support): the term is said in days
+const AgentPaidView = ({ agent, agentKey, purchase, planName, onClose }) => {
+    const key = purchase?.agent || agentKey || SOFFX_AGENT_KEYS[agent.id];
     const endsAt = purchase?.ends_at ? dayjs(purchase.ends_at) : null;
     const credits = purchase?.credits;
 
@@ -15,8 +17,8 @@ const AgentPaidView = ({ agent, purchase, planName, onClose }) => {
             <MdCheckCircle className={styles.doneIcon} />
             <h3 className={styles.doneTitle}>{agent.name} ochildi</h3>
             <p className={styles.doneText}>
-                {planName ? `«${planName}» tarifi` : 'Tarif'}
-                {purchase?.months === 12 ? ', 12 oy' : purchase?.months ? ', 1 oy' : ''}
+                {planName ? `«${planName}» tarifi` : 'To‘lov qabul qilindi'}
+                {planName && (purchase?.months === 12 ? ', 12 oy' : purchase?.months ? ', 1 oy' : '')}
                 {endsAt?.isValid() ? `. Agent ${endsAt.format('DD.MM.YYYY')} gacha ochiq.` : '.'}
             </p>
             {credits > 0 && (
@@ -26,7 +28,7 @@ const AgentPaidView = ({ agent, purchase, planName, onClose }) => {
                     bo'lmasa, kreditlar uni yaratganingizda tushadi.
                 </p>
             )}
-            <a href={`${AGENT_CHAT_URL}?agent=${agent.id}`} className={styles.submitBtn}>
+            <a href={agentAppUrl(key)} className={styles.submitBtn}>
                 Agent bilan ishlash
             </a>
             <button type="button" className={styles.linkBtn} onClick={onClose}>
