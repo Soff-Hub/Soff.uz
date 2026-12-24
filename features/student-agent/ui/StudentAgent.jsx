@@ -13,6 +13,7 @@ import {
     RiCoinsLine,
     RiFileList3Line,
     RiGraduationCapLine,
+    RiInformationLine,
     RiRefreshLine,
 } from 'react-icons/ri';
 import AuthModal from '~/features/auth/ui/auth-modal';
@@ -26,6 +27,7 @@ import {
     fetchChat,
     fetchGenerations,
     fetchOperations,
+    fetchPlans,
     fetchTokens,
     sendMessage,
 } from '../api';
@@ -33,6 +35,7 @@ import {
     GENERATIONS_QUERY_KEY,
     OPERATIONS_QUERY_KEY,
     OPERATION_LABELS,
+    PLANS_QUERY_KEY,
     PAYMENT_QUERY_PARAM,
     PAYMENT_STORAGE_KEY,
     TOKENS_QUERY_KEY,
@@ -45,6 +48,7 @@ import {
 } from '../model';
 import { renderMarkdown } from '../markdown';
 import TokenShop from './TokenShop';
+import StudentIntro from './StudentIntro';
 import WorkCard from './WorkCard';
 import styles from './StudentAgent.module.scss';
 
@@ -87,7 +91,8 @@ const StudentAgent = () => {
     const queryClient = useQueryClient();
     const isLoggedIn = useIsLoggedIn();
     const [authOpen, setAuthOpen] = useState(false);
-    const [tab, setTab] = useState('chat');
+    // `about` first for someone new; whoever has a chat already lands in it
+    const [tab, setTab] = useState(null);
 
     const tokensQuery = useQuery({
         queryKey: TOKENS_QUERY_KEY,
@@ -96,6 +101,10 @@ const StudentAgent = () => {
         retry: (count, err) => count < 2 && !(err instanceof StudentApiError && err.status && err.status < 500),
     });
     const access = isLoggedIn ? accessOf(tokensQuery) : 'guest';
+    const plansQuery = useQuery({ queryKey: PLANS_QUERY_KEY, queryFn: fetchPlans, enabled: access === 'open', staleTime: 60 * 1000 });
+    useEffect(() => {
+        if (access === 'open' && tab === null) setTab(readLastChat(currentUserId()) ? 'chat' : 'about');
+    }, [access, tab]);
     const balance = tokensQuery.data?.balance ?? null;
     const refreshBalance = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: TOKENS_QUERY_KEY });
@@ -167,8 +176,8 @@ const StudentAgent = () => {
     }, [loadChat]);
 
     useEffect(() => {
-        if (access === 'open' && chatState === 'idle') openInitialChat();
-    }, [access, chatState, openInitialChat]);
+        if (access === 'open' && tab === 'chat' && chatState === 'idle') openInitialChat();
+    }, [access, tab, chatState, openInitialChat]);
 
     useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -413,16 +422,18 @@ const StudentAgent = () => {
     if (access === 'guest') {
         return (
             <Shell>
-                <Intro>
-                    <button type="button" className={styles.primary} onClick={() => setAuthOpen(true)}>
-                        Kirish va boshlash
-                    </button>
-                </Intro>
+                <TitleBlock />
+                <StudentIntro
+                    plans={null}
+                    startLabel="Kirish va boshlash"
+                    onStart={() => setAuthOpen(true)}
+                    onBuy={() => setAuthOpen(true)}
+                />
                 <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onSuccess={() => setAuthOpen(false)} />
             </Shell>
         );
     }
-    if (access === 'loading') {
+    if (access === 'loading' || (access === 'open' && tab === null)) {
         return (
             <Shell>
                 <div className={styles.panel}>
@@ -527,6 +538,7 @@ const StudentAgent = () => {
 
             <nav className={styles.tabs} role="tablist" aria-label="Bo'limlar">
                 {[
+                    { id: 'about', label: 'Haqida', icon: RiInformationLine },
                     { id: 'chat', label: 'Suhbat', icon: RiChat3Line },
                     { id: 'works', label: 'Ishlarim', icon: RiFileList3Line },
                     { id: 'tokens', label: 'Tokenlar', icon: RiCoinsLine },
@@ -660,6 +672,18 @@ const StudentAgent = () => {
                 </section>
             )}
 
+            {tab === 'about' && (
+                <StudentIntro
+                    plans={plansQuery.isError ? [] : plansQuery.data ?? []}
+                    plansLoading={plansQuery.isLoading}
+                    startLabel="Ishni boshlash"
+                    onStart={() => {
+                        setTab('chat');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    onBuy={() => setShop({ need: null })}
+                />
+            )}
             {tab === 'works' && <Works onOpenChat={openChat} />}
             {tab === 'tokens' && <Tokens balance={balance} onBuy={() => setShop({ need: null })} />}
 
@@ -686,12 +710,17 @@ const Shell = ({ children }) => (
     </div>
 );
 
-const Intro = ({ children }) => (
-    <div className={`${styles.panel} ${styles.intro}`}>
-        <RiGraduationCapLine className={styles.closedIcon} aria-hidden />
-        <h1 className={styles.h1}>Talaba yordamchisi</h1>
-        <p>Referat, mustaqil ish, kurs ishi, taqdimot va boshqa o'quv ishlari. Chatda nima kerakligini yozasiz, yordamchi narxi bilan kartochka ko'rsatadi, tasdiqlaysiz va bir necha daqiqada fayl tayyor.</p>
-        {children}
+const TitleBlock = () => (
+    <div className={styles.top}>
+        <div className={styles.titleBlock}>
+            <span className={styles.logo} aria-hidden>
+                <RiGraduationCapLine />
+            </span>
+            <div>
+                <h1 className={styles.h1}>Talaba yordamchisi</h1>
+                <p className={styles.sub}>Referat, kurs ishi, taqdimot va boshqa ishlar: yozing, kartochkani tasdiqlang, fayl tayyor.</p>
+            </div>
+        </div>
     </div>
 );
 
