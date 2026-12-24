@@ -104,13 +104,13 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
     margin: 0;
     padding: 0;
     list-style: none;
 
-    @media (max-width: 1200px) {
+    @media (max-width: 992px) {
         display: flex;
         gap: 14px;
         margin: 0 -4px;
@@ -138,7 +138,7 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 .item {
     display: flex;
 
-    @media (max-width: 1200px) {
+    @media (max-width: 992px) {
         flex: 0 0 210px;
         scroll-snap-align: start;
     }
@@ -290,79 +290,25 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: all 0.2s $ease;
 }
 
-// Support and the student agent: no portrait, so a wide card with a mark instead
-.moreGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin: 16px 0 0;
-    padding: 0;
-    list-style: none;
-
-    @media (max-width: 768px) {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-    }
-}
-
-.moreItem {
+// Photo slot of an agent with no portrait yet: its mark on its colour
+.mark {
+    position: absolute;
+    inset: 0;
     display: flex;
-}
-
-.moreCard {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    width: 100%;
-    padding: 20px 22px;
-    border: 1px solid $line;
-    border-radius: 20px;
-    background: #ffffff;
-    color: $ink;
-    text-decoration: none;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    transition: transform 0.3s $ease, box-shadow 0.3s $ease, border-color 0.3s $ease;
-
-    &:hover {
-        color: $ink;
-        transform: translateY(-4px);
-        border-color: rgba(0, 164, 79, 0.35);
-        box-shadow: 0 16px 32px -8px rgba(0, 164, 79, 0.12), 0 6px 16px -4px rgba(15, 23, 42, 0.06);
-
-        .moreCta {
-            gap: 6px;
-        }
-    }
-
-    &:focus-visible {
-        outline: 3px solid $brand;
-        outline-offset: 3px;
-    }
-
-    @media (max-width: 576px) {
-        align-items: flex-start;
-        gap: 14px;
-        padding: 16px;
-    }
-}
-
-.moreIcon {
-    display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
     color: #ffffff;
-    font-size: 34px;
 
-    @media (max-width: 576px) {
-        width: 52px;
-        height: 52px;
-        border-radius: 16px;
-        font-size: 26px;
+    svg {
+        width: 38%;
+        height: 38%;
+        filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
+        transition: transform 0.5s $ease;
     }
+}
+
+.card:hover .mark svg {
+    transform: scale(1.06);
 }
 
 .instagram {
@@ -371,47 +317,4 @@ $ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 .student {
     background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-}
-
-.moreBody {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.moreHead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-}
-
-.moreStatus {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border: 1px solid rgba(0, 164, 79, 0.18);
-    border-radius: 999px;
-    background: #f0fdf4;
-    font-size: 11px;
-    font-weight: 600;
-    color: $ink;
-}
-
-.moreCta {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: $brand;
-    transition: gap 0.2s $ease;
-
-    @media (max-width: 576px) {
-        display: none;
-    }
 }

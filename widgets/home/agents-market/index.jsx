@@ -4,26 +4,41 @@ import styles from './style.module.scss';
 
 import { AGENT_APP_URL, AI_AGENTS, agentImage, agentPath } from '~/entities/ai-agent/model';
 
-// Agents outside the marketing team, with no 3D portrait: wide cards under the grid
+// Agents outside the marketing team: same cards in the same grid. `image` is their portrait; without
+// one the photo slot shows the agent's mark on its colour (`tone`) instead.
 const MORE_AGENTS = [
-    {
-        id: 'support',
-        href: '/agents/support',
-        icon: RiInstagramLine,
-        name: 'Support',
-        role: 'Instagram’da kommentlarga va direktga o‘zi javob beradi, telefon raqamini so‘raydi',
-        skills: ['Avtojavob', 'Lidlar'],
-        tone: 'instagram',
-    },
     {
         id: 'student',
         href: '/agents/student',
+        image: '/static/img/agents/student-bust.webp?v=1',
         icon: RiGraduationCapLine,
         name: 'Talaba yordamchisi',
-        role: 'Referat, mustaqil ish, kurs ishi va taqdimot: chatda yozing, fayl tayyor',
-        skills: ['Referat', 'Kurs ishi', 'Taqdimot'],
+        role: 'Referat, kurs ishi va taqdimot tayyorlaydi',
+        skills: ['Referat', 'Taqdimot'],
         tone: 'student',
     },
+    {
+        id: 'support',
+        href: '/agents/support',
+        image: null,
+        icon: RiInstagramLine,
+        name: 'Support',
+        role: 'Instagram kommentlari va direktga javob beradi',
+        skills: ['Avtojavob', 'Lidlar'],
+        tone: 'instagram',
+    },
+];
+
+const CARDS = [
+    ...AI_AGENTS.map((agent) => ({
+        id: agent.id,
+        href: agentPath(agent.id),
+        image: agentImage(agent.id),
+        name: agent.name,
+        role: agent.role,
+        skills: agent.skills,
+    })),
+    ...MORE_AGENTS,
 ];
 
 const AgentsMarket = () => {
@@ -43,31 +58,34 @@ const AgentsMarket = () => {
                 </div>
 
                 <ul className={styles.grid}>
-                    {AI_AGENTS.map((agent) => (
-                        <li key={agent.id} className={styles.item}>
-                            <a
-                                href={agentPath(agent.id)}
-                                className={styles.card}
-                                aria-label={`${agent.name} — ${agent.role}`}>
-                                <div className={styles.photo}>
-                                    <img
-                                        src={agentImage(agent.id)}
-                                        alt={agent.name}
-                                        width={320}
-                                        height={320}
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
+                    {CARDS.map(({ id, href, image, icon: Icon, name, role, skills, tone }) => (
+                        <li key={id} className={styles.item}>
+                            <a href={href} className={styles.card} aria-label={`${name} — ${role}`}>
+                                <div className={`${styles.photo} ${image ? '' : styles[tone]}`}>
+                                    {image ? (
+                                        <img
+                                            src={image}
+                                            alt={name}
+                                            width={320}
+                                            height={320}
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                    ) : (
+                                        <span className={styles.mark} aria-hidden="true">
+                                            <Icon />
+                                        </span>
+                                    )}
                                     <span className={styles.status}>
                                         <span className={styles.dot} />
                                         Ishga tayyor
                                     </span>
                                 </div>
                                 <div className={styles.body}>
-                                    <span className={styles.name}>{agent.name}</span>
-                                    <span className={styles.role}>{agent.role}</span>
+                                    <span className={styles.name}>{name}</span>
+                                    <span className={styles.role}>{role}</span>
                                     <span className={styles.skills}>
-                                        {agent.skills.slice(0, 2).map((skill) => (
+                                        {skills.slice(0, 2).map((skill) => (
                                             <span key={skill} className={styles.skill}>
                                                 {skill}
                                             </span>
@@ -78,39 +96,6 @@ const AgentsMarket = () => {
                                         <RiArrowRightUpLine aria-hidden="true" />
                                     </span>
                                 </div>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-
-                <ul className={styles.moreGrid}>
-                    {MORE_AGENTS.map(({ id, href, icon: Icon, name, role, skills, tone }) => (
-                        <li key={id} className={styles.moreItem}>
-                            <a href={href} className={styles.moreCard} aria-label={`${name} — ${role}`}>
-                                <span className={`${styles.moreIcon} ${styles[tone]}`} aria-hidden="true">
-                                    <Icon />
-                                </span>
-                                <span className={styles.moreBody}>
-                                    <span className={styles.moreHead}>
-                                        <span className={styles.name}>{name}</span>
-                                        <span className={styles.moreStatus}>
-                                            <span className={styles.dot} />
-                                            Ishga tayyor
-                                        </span>
-                                    </span>
-                                    <span className={styles.role}>{role}</span>
-                                    <span className={styles.skills}>
-                                        {skills.map((skill) => (
-                                            <span key={skill} className={styles.skill}>
-                                                {skill}
-                                            </span>
-                                        ))}
-                                    </span>
-                                </span>
-                                <span className={styles.moreCta}>
-                                    Batafsil
-                                    <RiArrowRightUpLine aria-hidden="true" />
-                                </span>
                             </a>
                         </li>
                     ))}
