@@ -20,10 +20,15 @@ import { useIsLoggedIn } from '~/features/platform-subscription/model';
 import {
     AgentCheckoutModal,
     AgentPaidView,
+    PERIOD_MONTH,
+    PERIOD_YEAR,
     SUPPORT_AGENT_KEY,
     SUPPORT_APP_URL,
     useAgentPaymentReturn,
+    useAgentPlans,
     useAgentPrice,
+    planAmount,
+    planMonthlyPrice,
 } from '~/features/soffx-agent-plans';
 import { fetchMyAgents } from '~/features/soffx-agent-plans/api';
 import styles from './style.module.scss';
@@ -99,7 +104,20 @@ const SupportAgent = () => {
     const [authOpen, setAuthOpen] = useState(false);
     const payment = useAgentPaymentReturn({ agentKey: SUPPORT_AGENT_KEY, enabled: isLoggedIn });
 
-    const offer = price ? { byAgent: true, id: SUPPORT_AGENT_KEY, name: 'Support', price: price.price, duration_days: price.duration_days || 30 } : null;
+    // The admin's tariffs (monthly or yearly) come first; without any, the agent's one price as before
+    const { data: plans = [], isLoading: plansLoading } = useAgentPlans(SUPPORT_AGENT_KEY);
+    const [period, setPeriod] = useState(PERIOD_MONTH);
+    const [selectedPlanId, setSelectedPlanId] = useState(null);
+    const hasPlans = plans.length > 0;
+    const isYearly = period === PERIOD_YEAR;
+    const currentPlan = hasPlans
+        ? plans.find((p) => p.id === selectedPlanId) || plans.find((p) => p.is_popular) || plans[0]
+        : null;
+    const yearlyDiscount = Math.max(0, ...plans.map((p) => p.yearly_discount || 0));
+    const oneOffer = price ? { byAgent: true, id: SUPPORT_AGENT_KEY, name: 'Support', price: price.price, duration_days: price.duration_days || 30 } : null;
+    const offer = currentPlan || oneOffer;
+    const loadingOffer = plansLoading || (!hasPlans && priceLoading);
+    const payAmount = currentPlan ? planAmount(currentPlan, period) : oneOffer?.price;
 
     const handleBuy = () => {
         if (!offer) return;
@@ -124,9 +142,61 @@ const SupportAgent = () => {
                 </div>
             </div>
 
-            {priceLoading ? (
+            {loadingOffer ? (
                 <Skeleton active paragraph={{ rows: 1 }} title={false} />
-            ) : offer ? (
+            ) : hasPlans ? (
+                <div className={styles.tariffs}>
+                    <div className={styles.periodToggle} role="radiogroup" aria-label="To‘lov davri">
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={!isYearly}
+                            onClick={() => setPeriod(PERIOD_MONTH)}
+                            className={`${styles.periodBtn} ${!isYearly ? styles.periodBtnOn : ''}`}>
+                            Oylik
+                        </button>
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked={isYearly}
+                            onClick={() => setPeriod(PERIOD_YEAR)}
+                            className={`${styles.periodBtn} ${isYearly ? styles.periodBtnOn : ''}`}>
+                            Yillik
+                            {yearlyDiscount > 0 && <span className={styles.periodDiscount}>−{yearlyDiscount}%</span>}
+                        </button>
+                    </div>
+                    <div className={styles.planRows} role="radiogroup" aria-label="Tariflar">
+                        {plans.map((p) => {
+                            const on = currentPlan?.id === p.id;
+                            return (
+                                <button
+                                    key={p.id}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={on}
+                                    onClick={() => setSelectedPlanId(p.id)}
+                                    className={`${styles.planRow} ${on ? styles.planRowOn : ''}`}>
+                                    <span className={styles.planRadio} aria-hidden />
+                                    <span className={styles.planText}>
+                                        <span className={styles.planName}>
+                                            {p.name}
+                                            {p.is_popular && <span className={styles.popular}>Ommabop</span>}
+                                        </span>
+                                        {on && p.description && <span className={styles.planDesc}>{p.description}</span>}
+                                        {on && isYearly && (
+                                            <span className={styles.planDesc}>Yiliga {formatSom(p.yearly_price)}, bir martalik to‘lov</span>
+                                        )}
+                                    </span>
+                                    <span className={styles.planPrice}>
+                                        <strong>{addPeriodToThousands(planMonthlyPrice(p, period) || 0)}</strong>
+                                        <span>so‘m / oy</span>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            ) : oneOffer ? (
                 <p className={styles.price}>
                     <strong>{formatSom(offer.price)}</strong>
                     <span> / {offer.duration_days} kun</span>
@@ -137,7 +207,8 @@ const SupportAgent = () => {
 
             <ul className={styles.includes}>
                 <li>
-                    <RiCheckLine aria-hidden /> 50 tagacha qoida: komment va direkt uchun
+                    <RiCheckLine aria-hidden />{' '}
+                    {hasPlans ? 'Komment va direkt uchun qoidalar' : '50 tagacha qoida: komment va direkt uchun'}
                 </li>
                 <li>
                     <RiCheckLine aria-hidden /> Kredit sarflanmaydi
@@ -163,12 +234,20 @@ const SupportAgent = () => {
                 </>
             ) : (
                 <>
-                    <button type="button" className={styles.buyBtn} onClick={handleBuy} disabled={!offer}>
-                        {offer ? `${formatSom(offer.price)} to‘lash` : 'Hozircha sotuvda yo‘q'}
+                    <button type="button" className={styles.buyBtn} onClick={handleBuy} disabled={!offer || loadingOffer}>
+                        {loadingOffer
+                            ? 'Yuklanmoqda…'
+                            : currentPlan
+                            ? `${currentPlan.name} tarifini olish`
+                            : offer
+                            ? `${formatSom(payAmount)} to‘lash`
+                            : 'Hozircha sotuvda yo‘q'}
                     </button>
                     <p className={styles.priceNote}>
-                        Bir martalik to‘lov, avtomatik yechilmaydi. Muddat tugasa avtojavoblar to‘xtaydi, qoidalar
-                        va lidlar saqlanib qoladi.
+                        {isYearly && currentPlan
+                            ? 'Yiliga bir marta to‘lanadi, avtomatik yechilmaydi.'
+                            : 'Bir martalik to‘lov, avtomatik yechilmaydi.'}{' '}
+                        Muddat tugasa avtojavoblar to‘xtaydi, qoidalar va lidlar saqlanib qoladi.
                     </p>
                 </>
             )}
@@ -261,7 +340,7 @@ const SupportAgent = () => {
                 agent={AGENT}
                 agentKey={SUPPORT_AGENT_KEY}
                 plan={offer}
-                period="month"
+                period={currentPlan ? period : PERIOD_MONTH}
                 onClose={() => {
                     setCheckoutOpen(false);
                     myAgents.refetch();
@@ -301,7 +380,7 @@ const SupportAgent = () => {
                         agent={AGENT}
                         agentKey={SUPPORT_AGENT_KEY}
                         purchase={payment.purchase}
-                        planName={null}
+                        planName={plans.find((p) => p.id === payment.purchase?.plan)?.name || null}
                         onClose={() => {
                             payment.reset();
                             myAgents.refetch();

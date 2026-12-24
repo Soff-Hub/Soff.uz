@@ -129,7 +129,8 @@ export function TelegramLink({ videoUrl }) {
 
     const floatBottom = isTablet ? 60 : isMobile ? 70 : 20;
     // After mount only: its place depends on the screen, which the server does not know
-    const showStudent = mounted && !isGroupOpen && location !== STUDENT_AGENT_PATH;
+    // Not on the agents' sales pages: their price card sits where the button would
+    const showStudent = mounted && !isGroupOpen && !location.startsWith('/agents/');
 
     return (
         <>

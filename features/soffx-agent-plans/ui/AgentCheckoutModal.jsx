@@ -161,7 +161,7 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
                     <span>{byAgent ? agent.name : `${agent.name} · ${plan.name}`}</span>
                     <span>{byAgent ? `${days} kun` : isYear ? '12 oy' : '1 oy'}</span>
                 </div>
-                {!byAgent && (
+                {!byAgent && plan.credits > 0 && (
                     <div className={styles.summaryRow}>
                         <span>Kreditlar</span>
                         <span>{addPeriodToThousands(plan.credits)} kredit / oy</span>
@@ -180,6 +180,8 @@ const AgentCheckoutModal = ({ open, agent, agentKey, plan, period, onClose }) =>
                 <p className={styles.summaryNote}>
                     {byAgent
                         ? `Agent ${days} kunga ochiladi. Avtojavoblar kredit sarflamaydi.`
+                        : !(plan.credits > 0)
+                        ? `Agent ${isYear ? '365' : '30'} kunga ochiladi.`
                         : isYear
                         ? "Agent 365 kunga ochiladi. Birinchi oy kreditlari to'lovdan so'ng darhol, keyingilari har 30 kunda tushadi."
                         : "Agent 30 kunga ochiladi, kreditlar to'lovdan so'ng darhol tushadi."}

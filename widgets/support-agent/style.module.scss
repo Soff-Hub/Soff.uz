@@ -412,3 +412,154 @@ $ease: cubic-bezier(0.16, 1, 0.3, 1);
         color: $muted;
     }
 }
+
+// ===== Tariffs (monthly / yearly), set in the admin =====
+.tariffs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 4px 0 16px;
+}
+
+.periodToggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.periodBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: $muted;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid $brand;
+        outline-offset: 1px;
+    }
+}
+
+.periodBtnOn {
+    background: #fff;
+    color: $ink;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.periodDiscount {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: $brand-light;
+    color: $brand-dark;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.planRows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.planRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid $line;
+    border-radius: 14px;
+    background: #fff;
+    color: $ink;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+
+    &:hover {
+        border-color: #86efac;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $brand;
+        outline-offset: 2px;
+    }
+}
+
+.planRowOn {
+    border-color: $brand;
+    background: $brand-light;
+
+    .planRadio {
+        border-color: $brand;
+        box-shadow: inset 0 0 0 4px #fff;
+        background: $brand;
+    }
+}
+
+.planRadio {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+}
+
+.planText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.planName {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.popular {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: $brand;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.planDesc {
+    color: $muted;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.planPrice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    line-height: 1.2;
+
+    strong {
+        font-size: 17px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    span {
+        color: $subtle;
+        font-size: 11px;
+    }
+}
