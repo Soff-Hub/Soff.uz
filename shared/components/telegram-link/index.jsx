@@ -13,6 +13,11 @@ import { useSelector } from 'react-redux';
 import axiosInstance from '~/shared/api/freeleanceApi';
 import { useMutation } from '@tanstack/react-query';
 import { FaRegPaperPlane } from 'react-icons/fa6';
+import Link from 'next/link';
+import { RiGraduationCapLine } from 'react-icons/ri';
+
+// The student agent's page: everyone gets the button, the page itself says who may use it
+const STUDENT_AGENT_PATH = '/agents/student';
 
 const disabledLocations = [
     '/chat',
@@ -89,6 +94,8 @@ export function TelegramLink({ videoUrl }) {
     };
 
     const groupRef = useRef(null);
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -120,8 +127,23 @@ export function TelegramLink({ videoUrl }) {
         return null;
     }
 
+    const floatBottom = isTablet ? 60 : isMobile ? 70 : 20;
+    // After mount only: its place depends on the screen, which the server does not know
+    const showStudent = mounted && !isGroupOpen && location !== STUDENT_AGENT_PATH;
+
     return (
         <>
+            {showStudent && (
+                <Link href={STUDENT_AGENT_PATH}>
+                    <a
+                        className={styles.studentButton}
+                        style={{ bottom: `${floatBottom + 60}px` }}
+                        aria-label="Talaba yordamchisi: referat, kurs ishi, taqdimot">
+                        <RiGraduationCapLine aria-hidden />
+                        <span>Talaba yordamchisi</span>
+                    </a>
+                </Link>
+            )}
             <div ref={groupRef} className={styles.floatButtonGroup}>
                 <FloatButton
                     className={styles.floatButton}
