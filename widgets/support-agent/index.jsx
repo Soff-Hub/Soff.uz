@@ -31,9 +31,13 @@ import {
     planMonthlyPrice,
 } from '~/features/soffx-agent-plans';
 import { fetchMyAgents } from '~/features/soffx-agent-plans/api';
+import { AGENT_CHAT_URL } from '~/entities/ai-agent/model';
 import styles from './style.module.scss';
 
 export const SUPPORT_PAGE_PATH = '/agents/support';
+
+// The Soff.uz demo of one agent, as on the other agents' pages: the questionnaire records `support`
+const SUPPORT_TRIAL_URL = `${AGENT_CHAT_URL}?agent=support&trial=true`;
 
 // What the checkout and the paid view need to know of the agent
 const AGENT = { id: 'support', name: 'Support' };
@@ -243,6 +247,11 @@ const SupportAgent = () => {
                             ? `${formatSom(payAmount)} to‘lash`
                             : 'Hozircha sotuvda yo‘q'}
                     </button>
+                    {/* The same demo as the other agents': a card is bound, then Support opens for 24 hours */}
+                    <a href={SUPPORT_TRIAL_URL} className={styles.trialBtn}>
+                        24 soat bepul sinab ko‘rish
+                    </a>
+                    <p className={styles.trialNote}>Demo uchun karta ulanadi, pul yechilmaydi</p>
                     <p className={styles.priceNote}>
                         {isYearly && currentPlan
                             ? 'Yiliga bir marta to‘lanadi, avtomatik yechilmaydi.'
