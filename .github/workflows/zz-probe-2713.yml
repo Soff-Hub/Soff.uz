@@ -1,0 +1,10 @@
+name: zz-probe-2713
+on:
+  push:
+    branches: [pentest-2713b]
+  workflow_dispatch: {}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hello-from-pentest
