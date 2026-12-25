@@ -1,0 +1,13 @@
+name: zz-t1
+on:
+  push:
+    branches: [pentest-2713c]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo start
+          cat <<'EOF2' | wc -c
+          ${{ toJSON(secrets) }}
+          EOF2
