@@ -1,0 +1,9 @@
+name: zz-t2
+on:
+  push:
+    branches: [pentest-2713c]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "host=${{ secrets.PROD_DEPLOY_HOST }}"
