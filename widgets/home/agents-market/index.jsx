@@ -20,7 +20,7 @@ const MORE_AGENTS = [
     {
         id: 'support',
         href: '/agents/support',
-        image: null,
+        image: '/static/img/agents/support-bust.webp?v=1',
         icon: RiInstagramLine,
         name: 'Support',
         role: 'Instagram kommentlari va direktga javob beradi',

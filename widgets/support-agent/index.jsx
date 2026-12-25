@@ -35,6 +35,7 @@ import { AGENT_CHAT_URL } from '~/entities/ai-agent/model';
 import styles from './style.module.scss';
 
 export const SUPPORT_PAGE_PATH = '/agents/support';
+export const SUPPORT_IMAGE = '/static/img/agents/support-bust.webp?v=1';
 
 // The Soff.uz demo of one agent, as on the other agents' pages: the questionnaire records `support`
 const SUPPORT_TRIAL_URL = `${AGENT_CHAT_URL}?agent=support&trial=true`;
@@ -280,16 +281,21 @@ const SupportAgent = () => {
 
                 <div className={styles.layout}>
                     <div className={styles.main}>
-                        <section className={styles.hero}>
-                            <span className={styles.kind}>
-                                <RiInstagramLine aria-hidden /> Instagram · qoidalar bo‘yicha, AI’siz
-                            </span>
-                            <h1 className={styles.title}>Instagram’da mijozlarga o‘zi javob beradi</h1>
-                            <p className={styles.about}>
-                                Siz kalit so‘zlar va javoblarni yozasiz. Support kommentlarga va direktga javob
-                                beradi, telefon raqamini so‘raydi va lidlarni yig‘adi. Odam kerak bo‘lsa, sizni
-                                chaqiradi.
-                            </p>
+                        <section className={`${styles.hero} ${styles.heroGrid}`}>
+                            <div className={styles.portrait}>
+                                <img src={SUPPORT_IMAGE} alt="Support" width={132} height={132} decoding="async" />
+                            </div>
+                            <div>
+                                <span className={styles.kind}>
+                                    <RiInstagramLine aria-hidden /> Instagram · qoidalar bo‘yicha, AI’siz
+                                </span>
+                                <h1 className={styles.title}>Instagram’da mijozlarga o‘zi javob beradi</h1>
+                                <p className={styles.about}>
+                                    Siz kalit so‘zlar va javoblarni yozasiz. Support kommentlarga va direktga javob
+                                    beradi, telefon raqamini so‘raydi va lidlarni yig‘adi. Odam kerak bo‘lsa, sizni
+                                    chaqiradi.
+                                </p>
+                            </div>
                         </section>
 
                         <div className={styles.mobilePrice}>{priceCard}</div>

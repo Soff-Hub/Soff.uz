@@ -48,7 +48,8 @@ import {
 } from '../model';
 import { renderMarkdown } from '../markdown';
 import TokenShop from './TokenShop';
-import StudentIntro from './StudentIntro';
+import StudentIntro, { STUDENT_IMAGE } from './StudentIntro';
+import layout from '~/widgets/support-agent/style.module.scss';
 import WorkCard from './WorkCard';
 import styles from './StudentAgent.module.scss';
 
@@ -422,8 +423,8 @@ const StudentAgent = () => {
     if (access === 'guest') {
         return (
             <Shell>
-                <TitleBlock />
                 <StudentIntro
+                    pageTitle
                     plans={null}
                     startLabel="Kirish va boshlash"
                     onStart={() => setAuthOpen(true)}
@@ -491,7 +492,7 @@ const StudentAgent = () => {
             <div className={styles.top}>
                 <div className={styles.titleBlock}>
                     <span className={styles.logo} aria-hidden>
-                        <RiGraduationCapLine />
+                        <img src={STUDENT_IMAGE} alt="" width={48} height={48} decoding="async" />
                     </span>
                     <div>
                         <h1 className={styles.h1}>Talaba yordamchisi</h1>
@@ -706,20 +707,19 @@ const StudentAgent = () => {
 
 const Shell = ({ children }) => (
     <div className={styles.page}>
-        <div className="container">{children}</div>
-    </div>
-);
-
-const TitleBlock = () => (
-    <div className={styles.top}>
-        <div className={styles.titleBlock}>
-            <span className={styles.logo} aria-hidden>
-                <RiGraduationCapLine />
-            </span>
-            <div>
-                <h1 className={styles.h1}>Talaba yordamchisi</h1>
-                <p className={styles.sub}>Referat, kurs ishi, taqdimot va boshqa ishlar: yozing, kartochkani tasdiqlang, fayl tayyor.</p>
-            </div>
+        <div className="container">
+            <nav className={layout.crumbs} aria-label="Breadcrumb">
+                <Link href="/">
+                    <a>Bosh sahifa</a>
+                </Link>
+                <span className={layout.crumbSep}>/</span>
+                <Link href="/#agents-market-title">
+                    <a>AI agentlar</a>
+                </Link>
+                <span className={layout.crumbSep}>/</span>
+                <span aria-current="page">Talaba yordamchisi</span>
+            </nav>
+            {children}
         </div>
     </div>
 );
